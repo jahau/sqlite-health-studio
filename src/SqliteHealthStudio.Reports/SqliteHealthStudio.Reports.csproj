@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>SqliteHealthStudio.Reports</RootNamespace>
+    <Description>HTML, JSON and text reports for sqlite-health-studio inspections. Names, counts and statistics only.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SqliteHealthStudio.Core\SqliteHealthStudio.Core.csproj" />
+    <EmbeddedResource Include="..\..\schemas\report-v1.schema.json" LogicalName="report-v1.schema.json" />
+  </ItemGroup>
+
+</Project>
