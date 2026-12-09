@@ -5,8 +5,6 @@ namespace SqliteHealthStudio.Tests;
 /// <summary>Time limits, row limits and cancellation on a database large enough for them to matter.</summary>
 public class LimitsTests(LargeDatabase large) : IClassFixture<LargeDatabase>
 {
-    private static readonly TimeSpan Instant = TimeSpan.FromMilliseconds(1);
-
     // A limit that has always run out by the time a statement would start, so the result does not
     // depend on how fast the machine is.
     private static readonly TimeSpan AlreadyExpired = TimeSpan.FromTicks(1);
@@ -49,14 +47,16 @@ public class LimitsTests(LargeDatabase large) : IClassFixture<LargeDatabase>
     }
 
     [Fact]
-    public void CancellationInterruptsTheRunningCheck()
+    public void CancellationStopsTheCheckInProgressAndTheRest()
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        // Cancel as the integrity check (step 5) starts. A timed cancel (e.g. after 1 ms) races
+        // with how fast the runner is, so cancel at a known point instead.
         var progress = new SyncProgress<InspectionProgress>(p =>
         {
             if (p.Step == 5)
             {
-                cts.CancelAfter(Instant);
+                cts.Cancel();
             }
         });
         var watch = System.Diagnostics.Stopwatch.StartNew();
