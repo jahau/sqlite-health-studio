@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>SqliteHealthStudio.Core</RootNamespace>
+    <Description>Read-only, explainable SQLite health inspection. No UI dependencies.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <InternalsVisibleTo Include="SqliteHealthStudio.Tests" />
+  </ItemGroup>
+
+</Project>
