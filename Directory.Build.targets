@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    SkiaSharp ships ~85 MB debug symbols per native runtime. They are not needed to run or debug this
+    application, so they are not copied to the output directory (saves about 250 MB per project).
+  -->
+  <Target Name="DropNativeDebugSymbols" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)" Condition="'%(Extension)' == '.pdb'" />
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>
