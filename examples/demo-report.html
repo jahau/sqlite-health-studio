@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SQLite health report: demo.sqlite</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1b1f24;--muted:#59636e;--line:#d1d9e0;--card:#f6f8fa;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--info:#0969da;--bar:#0969da}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--card:#151b23;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--info:#4493f8;--bar:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px}h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.2rem;margin:32px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+h3{font-size:1rem;margin:16px 0 4px}p{margin:6px 0}.muted{color:var(--muted)}code{font:13px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--ok)}.warning,.timed_out,.cancelled,.incomplete,.attention,.consider{color:var(--warn)}.problem,.problems,.failed,.unreadable{color:var(--bad)}.info,.skipped,.not_supported{color:var(--info)}.healthy{color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.grid .card{margin:0}.k{color:var(--muted);font-size:13px}.v{font-size:1.05rem;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:4px;min-width:80px}.bar>span{display:block;height:8px;border-radius:4px;background:var(--bar)}
+ul,ol{margin:4px 0;padding-left:22px}footer{margin-top:40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>SQLite health report: <code>demo.sqlite</code></h1>
+<p><span class="badge problems">Problems found</span> integrity_check found no errors. 3 row(s) in 1 table(s) violate foreign keys. 6 table(s), 9 index(es), 2.2 MiB. 7 observation(s), 3 worth reviewing.</p>
+<p class="muted">sqlite-health-studio 0.1.0 &#183; SQLite 3.54.0</p>
+</header>
+<h2 id="overview">Overview</h2>
+<div class="grid">
+<div class="card"><div class="k">Opening</div><div class="v ok">OK</div><div class="muted">Opened read-only (mode=ro, query_only, extension loading disabled, statement allowlist) in one read transaction.</div></div>
+<div class="card"><div class="k">Integrity</div><div class="v ok">OK</div><div class="muted">integrity_check found no errors.</div></div>
+<div class="card"><div class="k">Foreign keys</div><div class="v problem">Problem</div><div class="muted">3 row(s) in 1 table(s) violate foreign keys.</div></div>
+<div class="card"><div class="k">Schema</div><div class="v ok">6 tables, 9 indexes</div><div class="muted">6 table(s), 9 index(es), 1 view(s), 1 trigger(s).</div></div>
+<div class="card"><div class="k">File size</div><div class="v">2.2 MiB</div><div class="muted">No -wal file</div></div>
+<div class="card"><div class="k">Pages</div><div class="v">574 &#215; 4,096 bytes</div><div class="muted">200 free (34.8%)</div></div>
+<div class="card"><div class="k">Journal mode</div><div class="v">delete</div><div class="muted">auto_vacuum none, encoding UTF-8</div></div>
+<div class="card"><div class="k">Versions</div><div class="v">user_version 3</div><div class="muted">application_id 1397244740, schema_version 14, last written by SQLite 3.54.0</div></div>
+<div class="card"><div class="k">Observations</div><div class="v consider">7</div><div class="muted">3 worth reviewing</div></div>
+</div>
+<h2 id="notices">Notes on this inspection</h2>
+<div class="card"><h3><span class="badge info">Note</span> Foreign key enforcement is per connection</h3><p>SQLite enforces foreign keys per connection (PRAGMA foreign_keys); the default depends on how the application&#39;s SQLite was compiled and is off in standard builds. The database file does not record whether applications enforce them, so violations can exist even though the schema declares the keys. foreign_key_check reports them regardless of that setting.</p></div>
+<div class="card"><h3><span class="badge info">Note</span> Consistent snapshot</h3><p>All checks ran inside one read transaction, so they describe the same committed state even if other processes wrote to the database meanwhile; later writes are not included. In rollback-journal mode this read lock made writers wait until the inspection ended.</p></div>
+<h2 id="integrity">Integrity</h2>
+<p><span class="badge ok">OK</span> PRAGMA integrity_check (at most 100 messages): integrity_check found no errors.</p>
+<h2 id="foreign-keys">Foreign keys</h2>
+<p><span class="badge problem">Problem</span> 3 row(s) in 1 table(s) violate foreign keys.</p>
+<h3>Violations</h3>
+<p class="muted">Counts of child rows whose key has no matching parent row. Row values and rowids are not included.</p>
+<table><thead><tr><th>Child table</th><th>Parent table</th><th class="n">Foreign key id</th><th class="n">Rows</th></tr></thead><tbody>
+<tr><td><code>loans</code></td><td><code>members</code></td><td class="n">1</td><td class="n">3</td></tr>
+</tbody></table>
+<h3>Definitions</h3>
+<table><thead><tr><th>Definition</th><th>On update</th><th>On delete</th></tr></thead><tbody>
+<tr><td><code>books(branch_id) REFERENCES branches(id)</code></td><td>NO ACTION</td><td>NO ACTION</td></tr>
+<tr><td><code>loans(isbn) REFERENCES books(isbn)</code></td><td>NO ACTION</td><td>NO ACTION</td></tr>
+<tr><td><code>loans(member_id) REFERENCES members(id)</code></td><td>NO ACTION</td><td>NO ACTION</td></tr>
+<tr><td><code>members(home_branch_id) REFERENCES branches(id)</code></td><td>NO ACTION</td><td>NO ACTION</td></tr>
+</tbody></table>
+<h2 id="tables">Tables and indexes</h2>
+<p><span class="badge ok">OK</span> 6 table(s), 9 index(es), 1 view(s), 1 trigger(s).</p>
+<table><thead><tr><th>Table</th><th>Kind</th><th class="n">Rows</th><th class="n">Columns</th><th>Primary key</th><th>Flags</th><th class="n">Indexes</th><th class="n">Foreign keys</th><th class="n">Size</th></tr></thead><tbody>
+<tr><td><code>audit_events</code></td><td>table</td><td class="n">10,500</td><td class="n">3</td><td>–</td><td></td><td class="n">0</td><td class="n">0</td><td class="n">–</td></tr>
+<tr><td><code>books</code></td><td>table</td><td class="n">2,500</td><td class="n">5</td><td>isbn</td><td>WITHOUT ROWID</td><td class="n">4</td><td class="n">1</td><td class="n">–</td></tr>
+<tr><td><code>branches</code></td><td>table</td><td class="n">4</td><td class="n">3</td><td>id</td><td>rowid alias</td><td class="n">1</td><td class="n">0</td><td class="n">–</td></tr>
+<tr><td><code>import_staging</code></td><td>table</td><td class="n">0</td><td class="n">2</td><td>id</td><td>rowid alias</td><td class="n">0</td><td class="n">0</td><td class="n">–</td></tr>
+<tr><td><code>loans</code></td><td>table</td><td class="n">6,003</td><td class="n">5</td><td>id</td><td>rowid alias</td><td class="n">2</td><td class="n">2</td><td class="n">–</td></tr>
+<tr><td><code>members</code></td><td>table</td><td class="n">1,000</td><td class="n">5</td><td>id</td><td>rowid alias</td><td class="n">2</td><td class="n">1</td><td class="n">–</td></tr>
+</tbody></table>
+<h3>Indexes</h3>
+<table><thead><tr><th>Index</th><th>Table</th><th>Key columns</th><th>Kind</th><th class="n">Size</th></tr></thead><tbody>
+<tr><td><code>books_branch</code></td><td><code>books</code></td><td><code>branch_id</code></td><td>non-unique</td><td class="n">–</td></tr>
+<tr><td><code>books_title</code></td><td><code>books</code></td><td><code>title</code></td><td>non-unique</td><td class="n">–</td></tr>
+<tr><td><code>books_title_author</code></td><td><code>books</code></td><td><code>title, author</code></td><td>non-unique</td><td class="n">–</td></tr>
+<tr><td><code>sqlite_autoindex_books_1</code></td><td><code>books</code></td><td><code>isbn</code></td><td>unique, primary key</td><td class="n">–</td></tr>
+<tr><td><code>sqlite_autoindex_branches_1</code></td><td><code>branches</code></td><td><code>name</code></td><td>unique, UNIQUE constraint</td><td class="n">–</td></tr>
+<tr><td><code>loans_by_member</code></td><td><code>loans</code></td><td><code>member_id</code></td><td>non-unique</td><td class="n">–</td></tr>
+<tr><td><code>loans_member</code></td><td><code>loans</code></td><td><code>member_id</code></td><td>non-unique</td><td class="n">–</td></tr>
+<tr><td><code>members_home_branch</code></td><td><code>members</code></td><td><code>home_branch_id</code></td><td>non-unique</td><td class="n">–</td></tr>
+<tr><td><code>sqlite_autoindex_members_1</code></td><td><code>members</code></td><td><code>email</code></td><td>unique, UNIQUE constraint</td><td class="n">–</td></tr>
+</tbody></table>
+<h2 id="storage">Pages and size</h2>
+<p><span class="badge info">Info</span> 574 page(s) of 4,096 bytes; 200 free page(s) (34.8%).</p>
+<h3>Size by table and index</h3>
+<p><span class="badge not_supported">Not supported</span> Not supported by this SQLite build: it was compiled without SQLITE_ENABLE_DBSTAT_VTAB, so per-table and per-index sizes cannot be measured. The page and freelist totals are exact.</p>
+<h2 id="observations">Observations</h2>
+<p class="muted">Each observation names the rule that produced it and the evidence it used. They are prompts for a review by someone who knows the application's queries, not instructions; this tool never changes the database.</p>
+<div class="card"><h3><span class="badge consider">Consider</span> No index on loans(isbn) for its foreign key to books</h3><p class="muted"><code>SHS-FK-001</code> · Foreign key</p><p>When an application enables foreign keys (PRAGMA foreign_keys=ON) and deletes or changes the key of a row in books, SQLite looks for matching rows in loans. No index on loans starts with the column(s) isbn, so each such lookup scans the whole table.</p><ul>
+<li><code>Definition: loans(isbn) REFERENCES books(isbn)</code></li>
+<li><code>Indexes on loans: loans_by_member(member_id); loans_member(member_id)</code></li>
+<li><code>loans has 6,003 rows</code></li>
+</ul><p class="muted">Caveat: This only matters if the application enables foreign key enforcement and deletes or re-keys parent rows, or queries the child table by these columns. Small tables scan quickly.</p></div>
+<div class="card"><h3><span class="badge consider">Consider</span> Indexes loans_by_member and loans_member on loans have the same key columns</h3><p class="muted"><code>SHS-IDX-001</code> · Index</p><p>Both index loans(member_id) with the same order, direction and collation. SQLite can answer the same lookups with either, so one of them likely adds write cost and storage without speeding up any query.</p><ul>
+<li><code>loans_by_member: CREATE INDEX loans_by_member ON loans(member_id)</code></li>
+<li><code>loans_member: CREATE INDEX loans_member ON loans(member_id)</code></li>
+</ul><p class="muted">Caveat: loans_by_member is not unique, so it is the likelier candidate. Check for queries that name it with INDEXED BY, and measure before changing anything.</p></div>
+<div class="card"><h3><span class="badge consider">Consider</span> Index books_title is a leading prefix of books_title_author on books</h3><p class="muted"><code>SHS-IDX-002</code> · Index</p><p>The key columns of books_title (title) are the first columns of books_title_author (title, author). Lookups that use only those columns can usually be served by books_title_author, so books_title may add write cost without making queries faster.</p><ul>
+<li><code>books_title: CREATE INDEX books_title ON books(title)</code></li>
+<li><code>books_title_author: CREATE INDEX books_title_author ON books(title, author)</code></li>
+</ul><p class="muted">Caveat: books_title is smaller, so scans that read only its columns can be cheaper, and the planner may prefer it. Check the application&#39;s query plans (EXPLAIN QUERY PLAN) before changing anything.</p></div>
+<div class="card"><h3><span class="badge info">Info</span> No query planner statistics (sqlite_stat1 is absent)</h3><p class="muted"><code>SHS-PLAN-001</code> · Planner</p><p>ANALYZE (or PRAGMA optimize) has not been run, so the query planner chooses between the 6 index(es) using built-in estimates.</p><ul>
+<li><code>No sqlite_stat1 table in sqlite_schema</code></li>
+<li><code>User-created indexes: 6</code></li>
+</ul><p class="muted">Caveat: The built-in estimates work well for most schemas. SQLite recommends running PRAGMA optimize from the application; this tool never runs ANALYZE because that writes to the database.</p></div>
+<div class="card"><h3><span class="badge info">Info</span> 35 % of the database pages are free</h3><p class="muted"><code>SHS-STO-001</code> · Storage</p><p>Free pages are left behind by deleted data. SQLite reuses them for new data, but the file does not shrink unless the database is vacuumed (or uses auto_vacuum).</p><ul>
+<li><code>PRAGMA freelist_count: 200</code></li>
+<li><code>PRAGMA page_count: 574</code></li>
+<li><code>Free space: 800 KiB</code></li>
+</ul><p class="muted">Caveat: Not a defect. If the space matters, the application owner can run VACUUM with a backup and no other connections; this tool never runs VACUUM.</p></div>
+<div class="card"><h3><span class="badge info">Info</span> audit_events has no declared primary key</h3><p class="muted"><code>SHS-TBL-001</code> · Table</p><p>Rows are identified only by SQLite&#39;s implicit rowid. A rowid that is not aliased by an INTEGER PRIMARY KEY column can change when the database is vacuumed, so anything that stores these rowids elsewhere can break.</p><ul>
+<li><code>PRAGMA table_xinfo(audit_events) lists no primary key column</code></li>
+<li><code>The table is a rowid table</code></li>
+</ul><p class="muted">Caveat: Normal for logs, staging and append-only tables that nothing references by rowid.</p></div>
+<div class="card"><h3><span class="badge info">Info</span> audit_events has 10,500 rows and no indexes</h3><p class="muted"><code>SHS-TBL-002</code> · Table</p><p>Every lookup by a column other than the rowid reads the whole table.</p><ul>
+<li><code>Row count: 10,500 (threshold 10,000)</code></li>
+<li><code>PRAGMA index_list returned no indexes</code></li>
+</ul><p class="muted">Caveat: Fine if the table is only read in full, written to, or looked up by rowid. Every index also costs space and write time.</p></div>
+<h2 id="limits">Limits used</h2>
+<table><tbody>
+<tr><th>Integrity check</th><td>full, at most 100 messages, 120 s</td></tr>
+<tr><th>Row counts</th><td>on, 30 s in total</td></tr>
+<tr><th>Foreign key check</th><td>at most 10,000 rows per table, 60 s</td></tr>
+<tr><th>Size breakdown (dbstat)</th><td>on, 60 s</td></tr>
+<tr><th>Busy timeout</th><td>2 s</td></tr>
+<tr><th>Consistent snapshot</th><td>yes</td></tr>
+<tr><th>Immutable</th><td>no</td></tr>
+</tbody></table>
+<footer>Read-only inspection by sqlite-health-studio 0.1.0. The database was opened read-only and nothing in it was changed. This report contains schema names, counts and statistics; it contains no row values.</footer>
+</main>
+</body>
+</html>

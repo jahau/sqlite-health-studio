@@ -1,0 +1,560 @@
+{
+  "schema_version": "1.0",
+  "generator": {
+    "name": "sqlite-health-studio",
+    "version": "0.1.0"
+  },
+  "privacy": {
+    "contains_row_values": false,
+    "contains_full_path": false
+  },
+  "inspection": {
+    "tool_version": "0.1.0",
+    "status": "problems",
+    "summary": "integrity_check found no errors. 3 row(s) in 1 table(s) violate foreign keys. 6 table(s), 9 index(es), 2.2 MiB. 7 observation(s), 3 worth reviewing.",
+    "cancelled": false,
+    "file": {
+      "file_name": "demo.sqlite",
+      "size_bytes": 2351104,
+      "wal": {
+        "suffix": "-wal",
+        "exists": false,
+        "size_bytes": 0
+      },
+      "shm": {
+        "suffix": "-shm",
+        "exists": false,
+        "size_bytes": 0
+      },
+      "journal": {
+        "suffix": "-journal",
+        "exists": false,
+        "size_bytes": 0
+      }
+    },
+    "engine": {
+      "version": "3.54.0",
+      "dbstat_available": false,
+      "extension_loading_disabled": true,
+      "relevant_compile_options": [
+        "DEFAULT_FOREIGN_KEYS",
+        "ENABLE_FTS3",
+        "ENABLE_FTS3_PARENTHESIS",
+        "ENABLE_FTS4",
+        "ENABLE_FTS5",
+        "ENABLE_RTREE"
+      ]
+    },
+    "header": {
+      "page_size": 4096,
+      "write_version": 1,
+      "read_version": 1,
+      "reserved_bytes_per_page": 0,
+      "file_change_counter": 24,
+      "page_count": 574,
+      "page_count_valid": true,
+      "first_freelist_trunk_page": 375,
+      "freelist_page_count": 200,
+      "schema_cookie": 14,
+      "schema_format": 4,
+      "text_encoding": "UTF-8",
+      "user_version": 3,
+      "application_id": 1397244740,
+      "auto_vacuum": false,
+      "incremental_vacuum": false,
+      "writer_sqlite_version_number": 3054000
+    },
+    "settings": {
+      "journal_mode": "delete",
+      "page_size": 4096,
+      "page_count": 574,
+      "freelist_count": 200,
+      "auto_vacuum": "none",
+      "encoding": "UTF-8",
+      "user_version": 3,
+      "application_id": 1397244740,
+      "schema_version": 14
+    },
+    "open": {
+      "status": "ok",
+      "message": "Opened read-only (mode=ro, query_only, extension loading disabled, statement allowlist) in one read transaction."
+    },
+    "integrity": {
+      "mode": "full",
+      "status": "ok",
+      "message": "integrity_check found no errors.",
+      "max_errors": 100,
+      "messages": [],
+      "truncated": false
+    },
+    "schema": {
+      "status": "ok",
+      "message": "6 table(s), 9 index(es), 1 view(s), 1 trigger(s).",
+      "tables": [
+        {
+          "name": "audit_events",
+          "kind": "table",
+          "without_rowid": false,
+          "strict": false,
+          "column_count": 3,
+          "primary_key": [],
+          "has_rowid_alias": false,
+          "row_count": 10500,
+          "row_count_state": "counted",
+          "index_count": 0,
+          "foreign_key_count": 0,
+          "size_bytes": null,
+          "error": null
+        },
+        {
+          "name": "books",
+          "kind": "table",
+          "without_rowid": true,
+          "strict": false,
+          "column_count": 5,
+          "primary_key": [
+            "isbn"
+          ],
+          "has_rowid_alias": false,
+          "row_count": 2500,
+          "row_count_state": "counted",
+          "index_count": 4,
+          "foreign_key_count": 1,
+          "size_bytes": null,
+          "error": null
+        },
+        {
+          "name": "branches",
+          "kind": "table",
+          "without_rowid": false,
+          "strict": false,
+          "column_count": 3,
+          "primary_key": [
+            "id"
+          ],
+          "has_rowid_alias": true,
+          "row_count": 4,
+          "row_count_state": "counted",
+          "index_count": 1,
+          "foreign_key_count": 0,
+          "size_bytes": null,
+          "error": null
+        },
+        {
+          "name": "import_staging",
+          "kind": "table",
+          "without_rowid": false,
+          "strict": false,
+          "column_count": 2,
+          "primary_key": [
+            "id"
+          ],
+          "has_rowid_alias": true,
+          "row_count": 0,
+          "row_count_state": "counted",
+          "index_count": 0,
+          "foreign_key_count": 0,
+          "size_bytes": null,
+          "error": null
+        },
+        {
+          "name": "loans",
+          "kind": "table",
+          "without_rowid": false,
+          "strict": false,
+          "column_count": 5,
+          "primary_key": [
+            "id"
+          ],
+          "has_rowid_alias": true,
+          "row_count": 6003,
+          "row_count_state": "counted",
+          "index_count": 2,
+          "foreign_key_count": 2,
+          "size_bytes": null,
+          "error": null
+        },
+        {
+          "name": "members",
+          "kind": "table",
+          "without_rowid": false,
+          "strict": false,
+          "column_count": 5,
+          "primary_key": [
+            "id"
+          ],
+          "has_rowid_alias": true,
+          "row_count": 1000,
+          "row_count_state": "counted",
+          "index_count": 2,
+          "foreign_key_count": 1,
+          "size_bytes": null,
+          "error": null
+        }
+      ],
+      "indexes": [
+        {
+          "name": "books_branch",
+          "table": "books",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            {
+              "name": "branch_id",
+              "descending": false,
+              "collation": "BINARY"
+            }
+          ],
+          "sql": "CREATE INDEX books_branch ON books(branch_id)",
+          "size_bytes": null
+        },
+        {
+          "name": "books_title",
+          "table": "books",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            {
+              "name": "title",
+              "descending": false,
+              "collation": "BINARY"
+            }
+          ],
+          "sql": "CREATE INDEX books_title ON books(title)",
+          "size_bytes": null
+        },
+        {
+          "name": "books_title_author",
+          "table": "books",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            {
+              "name": "title",
+              "descending": false,
+              "collation": "BINARY"
+            },
+            {
+              "name": "author",
+              "descending": false,
+              "collation": "BINARY"
+            }
+          ],
+          "sql": "CREATE INDEX books_title_author ON books(title, author)",
+          "size_bytes": null
+        },
+        {
+          "name": "sqlite_autoindex_books_1",
+          "table": "books",
+          "unique": true,
+          "origin": "pk",
+          "partial": false,
+          "columns": [
+            {
+              "name": "isbn",
+              "descending": false,
+              "collation": "BINARY"
+            }
+          ],
+          "sql": null,
+          "size_bytes": null
+        },
+        {
+          "name": "sqlite_autoindex_branches_1",
+          "table": "branches",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            {
+              "name": "name",
+              "descending": false,
+              "collation": "BINARY"
+            }
+          ],
+          "sql": null,
+          "size_bytes": null
+        },
+        {
+          "name": "loans_by_member",
+          "table": "loans",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            {
+              "name": "member_id",
+              "descending": false,
+              "collation": "BINARY"
+            }
+          ],
+          "sql": "CREATE INDEX loans_by_member ON loans(member_id)",
+          "size_bytes": null
+        },
+        {
+          "name": "loans_member",
+          "table": "loans",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            {
+              "name": "member_id",
+              "descending": false,
+              "collation": "BINARY"
+            }
+          ],
+          "sql": "CREATE INDEX loans_member ON loans(member_id)",
+          "size_bytes": null
+        },
+        {
+          "name": "members_home_branch",
+          "table": "members",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            {
+              "name": "home_branch_id",
+              "descending": false,
+              "collation": "BINARY"
+            }
+          ],
+          "sql": "CREATE INDEX members_home_branch ON members(home_branch_id)",
+          "size_bytes": null
+        },
+        {
+          "name": "sqlite_autoindex_members_1",
+          "table": "members",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            {
+              "name": "email",
+              "descending": false,
+              "collation": "BINARY"
+            }
+          ],
+          "sql": null,
+          "size_bytes": null
+        }
+      ],
+      "view_count": 1,
+      "trigger_count": 1,
+      "has_planner_statistics": false
+    },
+    "foreign_keys": {
+      "status": "problem",
+      "message": "3 row(s) in 1 table(s) violate foreign keys.",
+      "definitions": [
+        {
+          "table": "books",
+          "id": 0,
+          "parent_table": "branches",
+          "child_columns": [
+            "branch_id"
+          ],
+          "parent_columns": [
+            "id"
+          ],
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION"
+        },
+        {
+          "table": "loans",
+          "id": 0,
+          "parent_table": "books",
+          "child_columns": [
+            "isbn"
+          ],
+          "parent_columns": [
+            "isbn"
+          ],
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION"
+        },
+        {
+          "table": "loans",
+          "id": 1,
+          "parent_table": "members",
+          "child_columns": [
+            "member_id"
+          ],
+          "parent_columns": [
+            "id"
+          ],
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION"
+        },
+        {
+          "table": "members",
+          "id": 0,
+          "parent_table": "branches",
+          "child_columns": [
+            "home_branch_id"
+          ],
+          "parent_columns": [
+            "id"
+          ],
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION"
+        }
+      ],
+      "violations": [
+        {
+          "table": "loans",
+          "parent_table": "members",
+          "foreign_key_id": 1,
+          "count": 3,
+          "truncated": false
+        }
+      ],
+      "definition_errors": [],
+      "max_violations_per_table": 10000
+    },
+    "storage": {
+      "status": "info",
+      "message": "574 page(s) of 4,096 bytes; 200 free page(s) (34.8%).",
+      "page_size": 4096,
+      "page_count": 574,
+      "freelist_count": 200,
+      "file_size_bytes": 2351104,
+      "wal_size_bytes": null,
+      "freelist_ratio": 0.34843205574912894,
+      "freelist_bytes": 819200,
+      "breakdown": {
+        "status": "not_supported",
+        "message": "Not supported by this SQLite build: it was compiled without SQLITE_ENABLE_DBSTAT_VTAB, so per-table and per-index sizes cannot be measured. The page and freelist totals are exact.",
+        "objects": [],
+        "unattributed_pages": null
+      }
+    },
+    "observations": [
+      {
+        "rule_id": "SHS-FK-001",
+        "category": "foreign_key",
+        "severity": "consider",
+        "subject": "loans",
+        "title": "No index on loans(isbn) for its foreign key to books",
+        "explanation": "When an application enables foreign keys (PRAGMA foreign_keys=ON) and deletes or changes the key of a row in books, SQLite looks for matching rows in loans. No index on loans starts with the column(s) isbn, so each such lookup scans the whole table.",
+        "evidence": [
+          "Definition: loans(isbn) REFERENCES books(isbn)",
+          "Indexes on loans: loans_by_member(member_id); loans_member(member_id)",
+          "loans has 6,003 rows"
+        ],
+        "caveat": "This only matters if the application enables foreign key enforcement and deletes or re-keys parent rows, or queries the child table by these columns. Small tables scan quickly."
+      },
+      {
+        "rule_id": "SHS-IDX-001",
+        "category": "index",
+        "severity": "consider",
+        "subject": "loans_by_member",
+        "title": "Indexes loans_by_member and loans_member on loans have the same key columns",
+        "explanation": "Both index loans(member_id) with the same order, direction and collation. SQLite can answer the same lookups with either, so one of them likely adds write cost and storage without speeding up any query.",
+        "evidence": [
+          "loans_by_member: CREATE INDEX loans_by_member ON loans(member_id)",
+          "loans_member: CREATE INDEX loans_member ON loans(member_id)"
+        ],
+        "caveat": "loans_by_member is not unique, so it is the likelier candidate. Check for queries that name it with INDEXED BY, and measure before changing anything."
+      },
+      {
+        "rule_id": "SHS-IDX-002",
+        "category": "index",
+        "severity": "consider",
+        "subject": "books_title",
+        "title": "Index books_title is a leading prefix of books_title_author on books",
+        "explanation": "The key columns of books_title (title) are the first columns of books_title_author (title, author). Lookups that use only those columns can usually be served by books_title_author, so books_title may add write cost without making queries faster.",
+        "evidence": [
+          "books_title: CREATE INDEX books_title ON books(title)",
+          "books_title_author: CREATE INDEX books_title_author ON books(title, author)"
+        ],
+        "caveat": "books_title is smaller, so scans that read only its columns can be cheaper, and the planner may prefer it. Check the application\u0027s query plans (EXPLAIN QUERY PLAN) before changing anything."
+      },
+      {
+        "rule_id": "SHS-PLAN-001",
+        "category": "planner",
+        "severity": "info",
+        "subject": "sqlite_stat1",
+        "title": "No query planner statistics (sqlite_stat1 is absent)",
+        "explanation": "ANALYZE (or PRAGMA optimize) has not been run, so the query planner chooses between the 6 index(es) using built-in estimates.",
+        "evidence": [
+          "No sqlite_stat1 table in sqlite_schema",
+          "User-created indexes: 6"
+        ],
+        "caveat": "The built-in estimates work well for most schemas. SQLite recommends running PRAGMA optimize from the application; this tool never runs ANALYZE because that writes to the database."
+      },
+      {
+        "rule_id": "SHS-STO-001",
+        "category": "storage",
+        "severity": "info",
+        "subject": "freelist",
+        "title": "35 % of the database pages are free",
+        "explanation": "Free pages are left behind by deleted data. SQLite reuses them for new data, but the file does not shrink unless the database is vacuumed (or uses auto_vacuum).",
+        "evidence": [
+          "PRAGMA freelist_count: 200",
+          "PRAGMA page_count: 574",
+          "Free space: 800 KiB"
+        ],
+        "caveat": "Not a defect. If the space matters, the application owner can run VACUUM with a backup and no other connections; this tool never runs VACUUM."
+      },
+      {
+        "rule_id": "SHS-TBL-001",
+        "category": "table",
+        "severity": "info",
+        "subject": "audit_events",
+        "title": "audit_events has no declared primary key",
+        "explanation": "Rows are identified only by SQLite\u0027s implicit rowid. A rowid that is not aliased by an INTEGER PRIMARY KEY column can change when the database is vacuumed, so anything that stores these rowids elsewhere can break.",
+        "evidence": [
+          "PRAGMA table_xinfo(audit_events) lists no primary key column",
+          "The table is a rowid table"
+        ],
+        "caveat": "Normal for logs, staging and append-only tables that nothing references by rowid."
+      },
+      {
+        "rule_id": "SHS-TBL-002",
+        "category": "table",
+        "severity": "info",
+        "subject": "audit_events",
+        "title": "audit_events has 10,500 rows and no indexes",
+        "explanation": "Every lookup by a column other than the rowid reads the whole table.",
+        "evidence": [
+          "Row count: 10,500 (threshold 10,000)",
+          "PRAGMA index_list returned no indexes"
+        ],
+        "caveat": "Fine if the table is only read in full, written to, or looked up by rowid. Every index also costs space and write time."
+      }
+    ],
+    "notices": [
+      {
+        "code": "FK-ENFORCEMENT",
+        "severity": "info",
+        "title": "Foreign key enforcement is per connection",
+        "text": "SQLite enforces foreign keys per connection (PRAGMA foreign_keys); the default depends on how the application\u0027s SQLite was compiled and is off in standard builds. The database file does not record whether applications enforce them, so violations can exist even though the schema declares the keys. foreign_key_check reports them regardless of that setting."
+      },
+      {
+        "code": "SNAPSHOT",
+        "severity": "info",
+        "title": "Consistent snapshot",
+        "text": "All checks ran inside one read transaction, so they describe the same committed state even if other processes wrote to the database meanwhile; later writes are not included. In rollback-journal mode this read lock made writers wait until the inspection ended."
+      }
+    ],
+    "limits": {
+      "integrity_check": "full",
+      "max_integrity_errors": 100,
+      "integrity_time_limit_seconds": 120,
+      "count_rows": true,
+      "row_count_time_limit_seconds": 30,
+      "max_foreign_key_violations_per_table": 10000,
+      "foreign_key_time_limit_seconds": 60,
+      "size_breakdown": true,
+      "size_breakdown_time_limit_seconds": 60,
+      "busy_timeout_seconds": 2,
+      "consistent_snapshot": true,
+      "immutable": false
+    }
+  }
+}
