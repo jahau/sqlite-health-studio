@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore (locked)
+        run: dotnet restore --locked-mode
+      - name: Build (warnings are errors)
+        run: dotnet build -c Release --no-restore -warnaserror
+      - name: Test (core, reports, CLI and headless UI)
+        run: dotnet test -c Release --no-build
+      - name: Demo database is unchanged by the tests
+        shell: bash
+        run: git diff --exit-code -- examples/demo.sqlite
+
+  checks:
+    name: format, examples, read-only smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore --locked-mode
+      - name: Formatting
+        run: dotnet format --verify-no-changes --no-restore
+      - name: Build
+        run: dotnet build -c Release --no-restore
+      - name: Committed example reports are current
+        run: |
+          sh scripts/update-examples.sh
+          git diff --exit-code -- examples/
+      - name: Inspecting a read-only copy changes nothing
+        run: |
+          dir="$RUNNER_TEMP/ro"
+          mkdir -p "$dir"
+          cp examples/demo.sqlite "$dir/demo.sqlite"
+          chmod 0444 "$dir/demo.sqlite"
+          before=$(sha256sum "$dir/demo.sqlite")
+          status=0
+          dotnet src/SqliteHealthStudio.Cli/bin/Release/net10.0/sqlite-health.dll "$dir/demo.sqlite" --json "$RUNNER_TEMP/r.json" || status=$?
+          test "$status" -eq 1 # the demo has foreign key violations
+          test "$before" = "$(sha256sum "$dir/demo.sqlite")"
+          if grep -q "Member 0001\|example.invalid" "$RUNNER_TEMP/r.json"; then echo "row values leaked"; exit 1; fi
+
+  ci:
+    name: ci
+    if: always()
+    needs: [test, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All jobs passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for r in $RESULTS; do [ "$r" = "success" ] || exit 1; done
