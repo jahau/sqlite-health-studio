@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Data.Sqlite;
 using SQLitePCL;
 
@@ -62,6 +63,9 @@ internal sealed class ReadOnlySession : IDisposable
     {
         "load_extension", "fts3_tokenizer", "readfile", "writefile", "edit",
     };
+
+    // How many virtual machine steps SQLite runs between calls to the progress handler.
+    private const int ProgressInstructions = 1000;
 
     private readonly SqliteConnection _connection;
     private readonly strdelegate_authorizer _authorizer;
@@ -200,6 +204,9 @@ internal sealed class ReadOnlySession : IDisposable
         }
 
         cancellationToken.ThrowIfCancellationRequested();
+        long? deadline = timeLimit is { } budget
+            ? Stopwatch.GetTimestamp() + (long)(budget.TotalSeconds * Stopwatch.Frequency)
+            : null;
         using var command = _connection.CreateCommand();
         command.CommandText = sql;
         command.CommandTimeout = _commandTimeoutSeconds;
@@ -216,6 +223,19 @@ internal sealed class ReadOnlySession : IDisposable
 
         var db = _connection.Handle!;
         using var registration = limit.Token.Register(() => raw.sqlite3_interrupt(db));
+
+        // sqlite3_interrupt is a no-op when no statement is running, so a limit that expires
+        // before the statement starts would be lost. Check it here, and let the progress handler
+        // (also called from inside integrity_check) enforce the deadline while the statement runs.
+        bool Expired() => limit.IsCancellationRequested || (deadline is { } d && Stopwatch.GetTimestamp() >= d);
+        if (Expired())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            throw new TimeLimitExceededException(timeLimit ?? TimeSpan.Zero);
+        }
+
+        delegate_progress progress = _ => Expired() ? 1 : 0;
+        raw.sqlite3_progress_handler(db, ProgressInstructions, progress, null);
         var rows = new List<object?[]>();
         var truncated = false;
         try
@@ -242,6 +262,11 @@ internal sealed class ReadOnlySession : IDisposable
         {
             cancellationToken.ThrowIfCancellationRequested();
             throw new TimeLimitExceededException(timeLimit ?? TimeSpan.Zero);
+        }
+        finally
+        {
+            raw.sqlite3_progress_handler(db, 0, null, null);
+            GC.KeepAlive(progress);
         }
 
         // An interrupt that lands after the last row still leaves a complete result; only report cancellation.

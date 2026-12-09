@@ -7,6 +7,10 @@ public class LimitsTests(LargeDatabase large) : IClassFixture<LargeDatabase>
 {
     private static readonly TimeSpan Instant = TimeSpan.FromMilliseconds(1);
 
+    // A limit that has always run out by the time a statement would start, so the result does not
+    // depend on how fast the machine is.
+    private static readonly TimeSpan AlreadyExpired = TimeSpan.FromTicks(1);
+
     [Fact]
     public void LargeDatabaseInspectsFully()
     {
@@ -20,7 +24,7 @@ public class LimitsTests(LargeDatabase large) : IClassFixture<LargeDatabase>
     [Fact]
     public void IntegrityCheckStopsAtTheTimeLimit()
     {
-        var report = new DatabaseInspector().Inspect(large.Path, new InspectionOptions { IntegrityTimeLimit = Instant },
+        var report = new DatabaseInspector().Inspect(large.Path, new InspectionOptions { IntegrityTimeLimit = AlreadyExpired },
             cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(CheckStatus.TimedOut, report.Integrity.Status);
         Assert.Contains("time limit", report.Integrity.Message, StringComparison.Ordinal);
@@ -34,7 +38,7 @@ public class LimitsTests(LargeDatabase large) : IClassFixture<LargeDatabase>
     public void RowCountsAndSizeBreakdownStopAtTheirLimits()
     {
         var report = new DatabaseInspector().Inspect(large.Path,
-            new InspectionOptions { RowCountTimeLimit = Instant, SizeBreakdownTimeLimit = Instant, IntegrityCheck = IntegrityCheckMode.Skip },
+            new InspectionOptions { RowCountTimeLimit = AlreadyExpired, SizeBreakdownTimeLimit = AlreadyExpired, IntegrityCheck = IntegrityCheckMode.Skip },
             cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(RowCountState.TimedOut, report.Schema.Tables.Single().RowCountState);
         Assert.Null(report.Schema.Tables.Single().RowCount);
