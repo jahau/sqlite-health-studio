@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SqliteHealthStudio.Core/SqliteHealthStudio.Core.csproj" />
+    <Project Path="src/SqliteHealthStudio.Reports/SqliteHealthStudio.Reports.csproj" />
+    <Project Path="src/SqliteHealthStudio.App/SqliteHealthStudio.App.csproj" />
+    <Project Path="src/SqliteHealthStudio.Cli/SqliteHealthStudio.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SqliteHealthStudio.Tests/SqliteHealthStudio.Tests.csproj" />
+    <Project Path="tests/SqliteHealthStudio.App.Tests/SqliteHealthStudio.App.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SqliteHealthStudio.DevTools/SqliteHealthStudio.DevTools.csproj" />
+  </Folder>
+</Solution>
