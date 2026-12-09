@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jahau/sqlite-health-studio/schemas/report-v1.schema.json",
+  "title": "sqlite-health-studio inspection report",
+  "description": "Schema names, counts and statistics from a read-only SQLite inspection. Never contains row values.",
+  "type": "object",
+  "required": ["schema_version", "generator", "privacy", "inspection"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+    "generator": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "sqlite-health-studio" },
+        "version": { "type": "string" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "required": ["contains_row_values", "contains_full_path"],
+      "properties": {
+        "contains_row_values": { "const": false },
+        "contains_full_path": { "type": "boolean" }
+      }
+    },
+    "inspection": { "$ref": "#/$defs/inspection" }
+  },
+  "$defs": {
+    "check_status": {
+      "enum": ["ok", "info", "warning", "problem", "skipped", "not_supported", "timed_out", "cancelled", "failed"]
+    },
+    "elapsed_ms": {
+      "description": "Omitted when the report was written without timings.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "string_list": { "type": "array", "items": { "type": "string" } },
+    "side_file": {
+      "type": "object",
+      "required": ["suffix", "exists", "size_bytes"],
+      "properties": {
+        "suffix": { "enum": ["-wal", "-shm", "-journal"] },
+        "exists": { "type": "boolean" },
+        "size_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "section": {
+      "type": "object",
+      "required": ["status", "message"],
+      "properties": {
+        "status": { "$ref": "#/$defs/check_status" },
+        "message": { "type": "string" },
+        "elapsed_ms": { "$ref": "#/$defs/elapsed_ms" }
+      }
+    },
+    "inspection": {
+      "type": "object",
+      "required": [
+        "tool_version", "status", "summary", "cancelled", "file", "engine", "header", "settings", "open", "integrity",
+        "schema", "foreign_keys", "storage", "observations", "notices", "limits"
+      ],
+      "properties": {
+        "tool_version": { "type": "string" },
+        "inspected_at": { "type": ["string", "null"], "format": "date-time", "description": "Omitted in deterministic reports." },
+        "status": { "enum": ["healthy", "attention", "problems", "incomplete", "unreadable"] },
+        "summary": { "type": "string" },
+        "cancelled": { "type": "boolean" },
+        "elapsed_ms": { "$ref": "#/$defs/elapsed_ms" },
+        "file": {
+          "type": "object",
+          "required": ["file_name", "size_bytes", "wal", "shm", "journal"],
+          "properties": {
+            "file_name": { "type": "string" },
+            "full_path": { "type": ["string", "null"], "description": "Only present when the report was written with the full path." },
+            "size_bytes": { "type": "integer", "minimum": 0 },
+            "wal": { "$ref": "#/$defs/side_file" },
+            "shm": { "$ref": "#/$defs/side_file" },
+            "journal": { "$ref": "#/$defs/side_file" }
+          }
+        },
+        "engine": {
+          "type": ["object", "null"],
+          "required": ["version", "dbstat_available", "extension_loading_disabled", "relevant_compile_options"],
+          "properties": {
+            "version": { "type": "string" },
+            "dbstat_available": { "type": "boolean" },
+            "extension_loading_disabled": { "const": true },
+            "relevant_compile_options": { "$ref": "#/$defs/string_list" }
+          }
+        },
+        "header": {
+          "type": ["object", "null"],
+          "required": ["page_size", "write_version", "read_version", "file_change_counter", "page_count", "text_encoding"],
+          "properties": {
+            "page_size": { "type": "integer" },
+            "write_version": { "type": "integer" },
+            "read_version": { "type": "integer" },
+            "reserved_bytes_per_page": { "type": "integer" },
+            "file_change_counter": { "type": "integer" },
+            "page_count": { "type": "integer" },
+            "page_count_valid": { "type": "boolean" },
+            "first_freelist_trunk_page": { "type": "integer" },
+            "freelist_page_count": { "type": "integer" },
+            "schema_cookie": { "type": "integer" },
+            "schema_format": { "type": "integer" },
+            "text_encoding": { "type": "string" },
+            "user_version": { "type": "integer" },
+            "application_id": { "type": "integer" },
+            "auto_vacuum": { "type": "boolean" },
+            "incremental_vacuum": { "type": "boolean" },
+            "writer_sqlite_version_number": { "type": "integer" }
+          }
+        },
+        "settings": {
+          "type": ["object", "null"],
+          "required": ["journal_mode", "page_size", "page_count", "freelist_count", "auto_vacuum", "encoding"],
+          "properties": {
+            "journal_mode": { "type": "string" },
+            "page_size": { "type": "integer" },
+            "page_count": { "type": "integer" },
+            "freelist_count": { "type": "integer" },
+            "auto_vacuum": { "type": "string" },
+            "encoding": { "type": "string" },
+            "user_version": { "type": "integer" },
+            "application_id": { "type": "integer" },
+            "schema_version": { "type": "integer" }
+          }
+        },
+        "open": { "$ref": "#/$defs/section" },
+        "integrity": {
+          "type": "object",
+          "required": ["mode", "status", "message", "max_errors", "messages", "truncated"],
+          "properties": {
+            "mode": { "enum": ["full", "quick", "skip"] },
+            "status": { "$ref": "#/$defs/check_status" },
+            "message": { "type": "string" },
+            "max_errors": { "type": "integer", "minimum": 1 },
+            "messages": { "$ref": "#/$defs/string_list" },
+            "truncated": { "type": "boolean" },
+            "elapsed_ms": { "$ref": "#/$defs/elapsed_ms" }
+          }
+        },
+        "schema": {
+          "type": "object",
+          "required": ["status", "message", "tables", "indexes", "view_count", "trigger_count", "has_planner_statistics"],
+          "properties": {
+            "status": { "$ref": "#/$defs/check_status" },
+            "message": { "type": "string" },
+            "tables": { "type": "array", "items": { "$ref": "#/$defs/table" } },
+            "indexes": { "type": "array", "items": { "$ref": "#/$defs/index" } },
+            "view_count": { "type": "integer" },
+            "trigger_count": { "type": "integer" },
+            "has_planner_statistics": { "type": "boolean" },
+            "elapsed_ms": { "$ref": "#/$defs/elapsed_ms" }
+          }
+        },
+        "foreign_keys": {
+          "type": "object",
+          "required": ["status", "message", "definitions", "violations", "definition_errors", "max_violations_per_table"],
+          "properties": {
+            "status": { "$ref": "#/$defs/check_status" },
+            "message": { "type": "string" },
+            "definitions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["table", "id", "parent_table", "child_columns", "parent_columns", "on_update", "on_delete"]
+              }
+            },
+            "violations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["table", "parent_table", "foreign_key_id", "count", "truncated"],
+                "properties": { "count": { "type": "integer", "minimum": 1 } }
+              }
+            },
+            "definition_errors": {
+              "type": "array",
+              "items": { "type": "object", "required": ["table", "message"] }
+            },
+            "max_violations_per_table": { "type": "integer" },
+            "elapsed_ms": { "$ref": "#/$defs/elapsed_ms" }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "required": ["status", "message", "file_size_bytes", "breakdown"],
+          "properties": {
+            "status": { "$ref": "#/$defs/check_status" },
+            "message": { "type": "string" },
+            "page_size": { "type": ["integer", "null"] },
+            "page_count": { "type": ["integer", "null"] },
+            "freelist_count": { "type": ["integer", "null"] },
+            "file_size_bytes": { "type": "integer" },
+            "wal_size_bytes": { "type": ["integer", "null"] },
+            "freelist_ratio": { "type": ["number", "null"] },
+            "freelist_bytes": { "type": ["integer", "null"] },
+            "breakdown": {
+              "type": "object",
+              "required": ["status", "message", "objects"],
+              "properties": {
+                "status": { "$ref": "#/$defs/check_status" },
+                "message": { "type": "string" },
+                "objects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["name", "kind", "pages", "bytes", "payload_bytes", "unused_bytes", "cells"],
+                    "properties": { "kind": { "enum": ["table", "index", "internal"] } }
+                  }
+                },
+                "unattributed_pages": { "type": ["integer", "null"] },
+                "elapsed_ms": { "$ref": "#/$defs/elapsed_ms" }
+              }
+            }
+          }
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rule_id", "category", "severity", "subject", "title", "explanation", "evidence", "caveat"],
+            "properties": {
+              "rule_id": { "type": "string", "pattern": "^SHS-[A-Z]+-[0-9]{3}$" },
+              "category": { "enum": ["index", "foreign_key", "table", "storage", "planner"] },
+              "severity": { "enum": ["info", "consider"] },
+              "evidence": { "$ref": "#/$defs/string_list" }
+            }
+          }
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "severity", "title", "text"],
+            "properties": { "severity": { "enum": ["info", "warning"] } }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "required": [
+            "integrity_check", "max_integrity_errors", "integrity_time_limit_seconds", "count_rows", "row_count_time_limit_seconds",
+            "max_foreign_key_violations_per_table", "foreign_key_time_limit_seconds", "size_breakdown",
+            "size_breakdown_time_limit_seconds", "busy_timeout_seconds", "consistent_snapshot", "immutable"
+          ]
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "required": ["name", "kind", "without_rowid", "strict", "primary_key", "has_rowid_alias", "row_count_state", "index_count", "foreign_key_count"],
+      "properties": {
+        "kind": { "enum": ["table", "virtual", "shadow", "internal"] },
+        "row_count": { "type": ["integer", "null"] },
+        "row_count_state": { "enum": ["counted", "not_requested", "not_applicable", "timed_out", "cancelled", "failed"] },
+        "size_bytes": { "type": ["integer", "null"] }
+      }
+    },
+    "index": {
+      "type": "object",
+      "required": ["name", "table", "unique", "origin", "partial", "columns"],
+      "properties": {
+        "origin": { "enum": ["c", "u", "pk"] },
+        "columns": {
+          "type": "array",
+          "items": { "type": "object", "required": ["name", "descending", "collation"] }
+        },
+        "sql": { "type": ["string", "null"] },
+        "size_bytes": { "type": ["integer", "null"] }
+      }
+    }
+  }
+}
