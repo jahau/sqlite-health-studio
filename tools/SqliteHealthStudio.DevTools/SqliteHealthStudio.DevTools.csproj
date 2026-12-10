@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SqliteHealthStudio.DevTools</RootNamespace>
+    <Description>Maintainer tools: builds the synthetic demo database and renders real screenshots of the UI headlessly.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Skia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SqliteHealthStudio.App\SqliteHealthStudio.App.csproj" />
+  </ItemGroup>
+
+</Project>

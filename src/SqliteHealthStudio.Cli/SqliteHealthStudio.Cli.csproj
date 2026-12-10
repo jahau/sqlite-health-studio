@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>sqlite-health</AssemblyName>
+    <RootNamespace>SqliteHealthStudio.Cli</RootNamespace>
+    <Description>Headless entry point: inspect a SQLite database read-only and write text, HTML or JSON reports.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SqliteHealthStudio.Core\SqliteHealthStudio.Core.csproj" />
+    <ProjectReference Include="..\SqliteHealthStudio.Reports\SqliteHealthStudio.Reports.csproj" />
+    <InternalsVisibleTo Include="SqliteHealthStudio.Tests" />
+  </ItemGroup>
+
+</Project>
