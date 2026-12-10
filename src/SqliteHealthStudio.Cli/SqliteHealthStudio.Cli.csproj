@@ -5,6 +5,8 @@
     <AssemblyName>sqlite-health</AssemblyName>
     <RootNamespace>SqliteHealthStudio.Cli</RootNamespace>
     <Description>Headless entry point: inspect a SQLite database read-only and write text, HTML or JSON reports.</Description>
+    <!-- Release binaries (see .github/workflows/ci.yml); listed so the lock file covers them. -->
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64</RuntimeIdentifiers>
   </PropertyGroup>
 
   <ItemGroup>
