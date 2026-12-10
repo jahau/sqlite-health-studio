@@ -82,7 +82,7 @@ The same engine runs headless:
 
 ```console
 $ dotnet run --project src/SqliteHealthStudio.Cli -c Release -- examples/demo.sqlite --html report.html --json report.json
-sqlite-health-studio 0.1.0 (SQLite 3.54.0)
+sqlite-health-studio 0.1.0 (SQLite 3.54.1)
 File: demo.sqlite (2.2 MiB)
 Status: Problems found
 ...
@@ -109,7 +109,8 @@ Details, SQL and limits for each check: [docs/diagnostics.md](docs/diagnostics.m
 | Observations | rules `SHS-IDX-001` … `SHS-STO-001` on the collected metadata | – |
 
 **Size by table and index is not available with the bundled SQLite.** Microsoft.Data.Sqlite ships
-SQLite through `SQLitePCLRaw.bundle_e_sqlite3`, and that build (SQLite 3.54.0 in 2.1.14) is compiled
+SQLite through `SQLitePCLRaw.bundle_e_sqlite3`, and that build (the `SQLite` 3.54.1 package used by
+SQLitePCLRaw 3.0.5) is compiled
 without `SQLITE_ENABLE_DBSTAT_VTAB`. The app checks `PRAGMA compile_options` (and probes for
 `dbstat`) and then shows "Not supported by this SQLite build" instead of estimating. Page and
 freelist totals are exact either way. A test fails if a dependency update starts including

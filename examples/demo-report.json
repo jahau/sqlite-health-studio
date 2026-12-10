@@ -33,7 +33,7 @@
       }
     },
     "engine": {
-      "version": "3.54.0",
+      "version": "3.54.1",
       "dbstat_available": false,
       "extension_loading_disabled": true,
       "relevant_compile_options": [
