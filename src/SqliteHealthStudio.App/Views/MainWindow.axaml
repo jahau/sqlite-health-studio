@@ -1,0 +1,384 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SqliteHealthStudio.App.ViewModels"
+        xmlns:v="using:SqliteHealthStudio.App.Views"
+        x:Class="SqliteHealthStudio.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="SQLite Health Studio"
+        Width="1280" Height="820" MinWidth="900" MinHeight="560"
+        Background="White">
+
+  <DockPanel>
+    <!-- Toolbar -->
+    <Border DockPanel.Dock="Top" Background="#F6F8FA" BorderBrush="#D1D9E0" BorderThickness="0,0,0,1" Padding="12,8">
+      <WrapPanel Orientation="Horizontal">
+        <Button x:Name="OpenButton" Content="Open database…" Command="{Binding OpenCommand}" Classes="accent" Margin="0,0,8,0" />
+        <Button Content="Inspect again" Command="{Binding InspectAgainCommand}" Margin="0,0,8,0" />
+        <Button Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,16,0" />
+        <ComboBox ItemsSource="{Binding IntegrityModes}" SelectedIndex="{Binding IntegrityModeIndex}" Width="200" Margin="0,0,8,0"
+                  ToolTip.Tip="integrity_check is thorough; quick_check skips index-versus-table and constraint checks and is faster." />
+        <TextBlock Text="Max errors" VerticalAlignment="Center" Margin="0,0,4,0" />
+        <NumericUpDown Value="{Binding MaxErrors}" Minimum="1" Maximum="10000" Increment="10" FormatString="0" Width="120" Margin="0,0,8,0" />
+        <TextBlock Text="Time limit (s)" VerticalAlignment="Center" Margin="0,0,4,0" />
+        <NumericUpDown Value="{Binding TimeLimitSeconds}" Minimum="1" Maximum="3600" Increment="10" FormatString="0" Width="120" Margin="0,0,8,0"
+                       ToolTip.Tip="Each expensive check is interrupted after this long and reported as incomplete." />
+        <CheckBox Content="Count rows" IsChecked="{Binding CountRows}" Margin="0,0,8,0" />
+        <CheckBox Content="Size by table (dbstat)" IsChecked="{Binding SizeBreakdown}" Margin="0,0,16,0" />
+        <Button Content="Export HTML…" Command="{Binding ExportHtmlCommand}" Margin="0,0,8,0" />
+        <Button Content="Export JSON…" Command="{Binding ExportJsonCommand}" Margin="0,0,8,0" />
+        <CheckBox Content="Full path in exports" IsChecked="{Binding IncludeFullPath}"
+                  ToolTip.Tip="Off by default: exported reports contain the file name only. They never contain row values." />
+      </WrapPanel>
+    </Border>
+
+    <!-- Status bar -->
+    <Border DockPanel.Dock="Bottom" Background="#F6F8FA" BorderBrush="#D1D9E0" BorderThickness="0,1,0,0" Padding="12,6">
+      <DockPanel>
+        <Border DockPanel.Dock="Left" Classes="badge" Background="#DAFBE1" BorderBrush="#1A7F37" Margin="0,0,10,0">
+          <TextBlock Text="Read-only" Foreground="#1A7F37" FontWeight="SemiBold" FontSize="12" />
+        </Border>
+        <ProgressBar DockPanel.Dock="Right" Width="180" Minimum="0" Maximum="8" Value="{Binding ProgressValue}" IsVisible="{Binding IsBusy}" />
+        <TextBlock x:Name="StatusLine" Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+
+    <Grid>
+      <!-- Welcome -->
+      <ScrollViewer IsVisible="{Binding ShowWelcome}">
+        <StackPanel MaxWidth="760" Margin="32,40" Spacing="12">
+          <TextBlock Text="SQLite Health Studio" FontSize="28" FontWeight="SemiBold" />
+          <TextBlock TextWrapping="Wrap" FontSize="15"
+                     Text="Read-only, explainable health diagnostics for SQLite databases: integrity and quick checks, tables and indexes, foreign key consistency, page and freelist statistics, size by table and index, and index observations with the rule and evidence behind each one." />
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Text="What this tool will never do" FontWeight="SemiBold" />
+              <TextBlock TextWrapping="Wrap" Text="• Write to the database. It is opened with mode=ro and query_only, extension loading is disabled, and only an allowlist of read statements can run." />
+              <TextBlock TextWrapping="Wrap" Text="• Run VACUUM, REINDEX, ANALYZE, checkpoints, migrations or repairs. Observations explain; they do not change anything." />
+              <TextBlock TextWrapping="Wrap" Text="• Put row values into exported reports. Reports contain schema names, counts and statistics." />
+            </StackPanel>
+          </Border>
+          <Button Content="Open database…" Command="{Binding OpenCommand}" Classes="accent" HorizontalAlignment="Left" Padding="16,8" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Report -->
+      <DockPanel IsVisible="{Binding HasReport}" Margin="16,12,16,8">
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock x:Name="FileTitle" Text="{Binding Report.FileName, FallbackValue=''}" FontSize="22" FontWeight="SemiBold" />
+            <Border Classes="badge" Background="{Binding Report.StatusTone, Converter={x:Static v:ToneBrushConverter.Instance}, ConverterParameter=bg, FallbackValue=White}"
+                    BorderBrush="{Binding Report.StatusTone, Converter={x:Static v:ToneBrushConverter.Instance}, FallbackValue=Black}">
+              <TextBlock x:Name="OverallStatus" Text="{Binding Report.StatusText, FallbackValue=''}" FontWeight="SemiBold"
+                         Foreground="{Binding Report.StatusTone, Converter={x:Static v:ToneBrushConverter.Instance}, FallbackValue=Black}" />
+            </Border>
+          </StackPanel>
+          <TextBlock Text="{Binding Report.Summary, FallbackValue=''}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{Binding Report.Subtitle, FallbackValue=''}" FontSize="12" />
+        </StackPanel>
+
+        <TabControl x:Name="Tabs" SelectedIndex="{Binding SelectedTabIndex}">
+          <!-- Summary -->
+          <TabItem Header="Summary">
+            <ScrollViewer>
+              <StackPanel Margin="0,8,8,8">
+                <ItemsControl ItemsSource="{Binding Report.Cards, FallbackValue={x:Null}}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SummaryCard">
+                      <Border Classes="card" Width="290" MinHeight="96">
+                        <StackPanel Spacing="2">
+                          <TextBlock Classes="muted" Text="{Binding Title}" FontSize="12" />
+                          <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold"
+                                     Foreground="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="muted" Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="h2" Text="Notes on this inspection" />
+                <ItemsControl ItemsSource="{Binding Report.Notices, FallbackValue={x:Null}}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NoticeRow">
+                      <Border Classes="card" Background="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}, ConverterParameter=bg}">
+                        <StackPanel Spacing="2">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Foreground="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}}" />
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Integrity -->
+          <TabItem Header="Integrity">
+            <ScrollViewer>
+              <StackPanel Margin="0,8,8,8" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Classes="h2" Text="{Binding Report.IntegrityTitle, FallbackValue=''}" />
+                  <TextBlock Text="{Binding Report.IntegrityStatus, FallbackValue=''}" FontWeight="SemiBold" VerticalAlignment="Center"
+                             Foreground="{Binding Report.IntegrityTone, Converter={x:Static v:ToneBrushConverter.Instance}, FallbackValue=Black}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Report.IntegrityMessage, FallbackValue=''}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{Binding Report.IntegrityExplanation, FallbackValue=''}" TextWrapping="Wrap" />
+                <TextBlock Classes="h2" Text="Messages from SQLite" IsVisible="{Binding Report.HasIntegrityMessages, FallbackValue=False}" />
+                <ItemsControl ItemsSource="{Binding Report.IntegrityMessages, FallbackValue={x:Null}}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Border Classes="rowline">
+                        <SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" />
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Tables and indexes -->
+          <TabItem Header="Tables and indexes">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto">
+              <StackPanel Margin="0,8,8,8" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="{Binding Report.SchemaStatus, FallbackValue=''}" FontWeight="SemiBold"
+                             Foreground="{Binding Report.SchemaTone, Converter={x:Static v:ToneBrushConverter.Instance}, FallbackValue=Black}" />
+                  <TextBlock Text="{Binding Report.SchemaMessage, FallbackValue=''}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Grid ColumnDefinitions="220,80,100,70,150,190,70,90,90">
+                  <TextBlock Grid.Column="0" Classes="head" Text="Table" />
+                  <TextBlock Grid.Column="1" Classes="head" Text="Kind" />
+                  <TextBlock Grid.Column="2" Classes="head" Text="Rows" TextAlignment="Right" Margin="0,0,12,0" />
+                  <TextBlock Grid.Column="3" Classes="head" Text="Columns" />
+                  <TextBlock Grid.Column="4" Classes="head" Text="Primary key" />
+                  <TextBlock Grid.Column="5" Classes="head" Text="Flags" />
+                  <TextBlock Grid.Column="6" Classes="head" Text="Indexes" />
+                  <TextBlock Grid.Column="7" Classes="head" Text="Foreign keys" />
+                  <TextBlock Grid.Column="8" Classes="head" Text="Size" TextAlignment="Right" />
+                </Grid>
+                <ItemsControl x:Name="TablesList" ItemsSource="{Binding Report.Tables, FallbackValue={x:Null}}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TableRow">
+                      <Border Classes="rowline">
+                        <StackPanel>
+                          <Grid ColumnDefinitions="220,80,100,70,150,190,70,90,90">
+                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{Binding Kind}" />
+                            <TextBlock Grid.Column="2" Text="{Binding Rows}" TextAlignment="Right" Margin="0,0,12,0" />
+                            <TextBlock Grid.Column="3" Text="{Binding Columns}" />
+                            <TextBlock Grid.Column="4" Text="{Binding PrimaryKey}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="5" Text="{Binding Flags}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="6" Text="{Binding Indexes}" />
+                            <TextBlock Grid.Column="7" Text="{Binding ForeignKeys}" />
+                            <TextBlock Grid.Column="8" Text="{Binding Size}" TextAlignment="Right" />
+                          </Grid>
+                          <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="#CF222E" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="h2" Text="Indexes" />
+                <Grid ColumnDefinitions="220,160,330,260,90">
+                  <TextBlock Grid.Column="0" Classes="head" Text="Index" />
+                  <TextBlock Grid.Column="1" Classes="head" Text="Table" />
+                  <TextBlock Grid.Column="2" Classes="head" Text="Key columns" />
+                  <TextBlock Grid.Column="3" Classes="head" Text="Kind" />
+                  <TextBlock Grid.Column="4" Classes="head" Text="Size" TextAlignment="Right" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Report.Indexes, FallbackValue={x:Null}}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:IndexRow">
+                      <Border Classes="rowline">
+                        <Grid ColumnDefinitions="220,160,330,260,90">
+                          <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="1" Text="{Binding Table}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="2" Text="{Binding Columns}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="3" Text="{Binding Kind}" />
+                          <TextBlock Grid.Column="4" Text="{Binding Size}" TextAlignment="Right" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Foreign keys -->
+          <TabItem Header="Foreign keys">
+            <ScrollViewer>
+              <StackPanel Margin="0,8,8,8" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="{Binding Report.ForeignKeyStatus, FallbackValue=''}" FontWeight="SemiBold"
+                             Foreground="{Binding Report.ForeignKeyTone, Converter={x:Static v:ToneBrushConverter.Instance}, FallbackValue=Black}" />
+                  <TextBlock Text="{Binding Report.ForeignKeyMessage, FallbackValue=''}" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="PRAGMA foreign_key_check finds child rows whose key has no matching parent row, whether or not applications enable enforcement. Only counts are shown; row values and rowids are not read into reports." />
+                <StackPanel IsVisible="{Binding Report.HasViolations, FallbackValue=False}" Spacing="4">
+                  <TextBlock Classes="h2" Text="Violations" />
+                  <Grid ColumnDefinitions="240,240,120,120">
+                    <TextBlock Grid.Column="0" Classes="head" Text="Child table" />
+                    <TextBlock Grid.Column="1" Classes="head" Text="Parent table" />
+                    <TextBlock Grid.Column="2" Classes="head" Text="Foreign key id" />
+                    <TextBlock Grid.Column="3" Classes="head" Text="Rows" TextAlignment="Right" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Report.Violations, FallbackValue={x:Null}}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ViolationRow">
+                        <Border Classes="rowline">
+                          <Grid ColumnDefinitions="240,240,120,120">
+                            <TextBlock Grid.Column="0" Text="{Binding Table}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding ParentTable}" />
+                            <TextBlock Grid.Column="2" Text="{Binding ForeignKeyId}" />
+                            <TextBlock Grid.Column="3" Text="{Binding Rows}" TextAlignment="Right" Foreground="#CF222E" FontWeight="SemiBold" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding Report.HasDefinitionErrors, FallbackValue=False}" Spacing="4">
+                  <TextBlock Classes="h2" Text="Definitions that cannot be checked" />
+                  <ItemsControl ItemsSource="{Binding Report.DefinitionErrors, FallbackValue={x:Null}}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Border Classes="rowline">
+                          <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="#CF222E" />
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding Report.HasDefinitions, FallbackValue=False}" Spacing="4">
+                  <TextBlock Classes="h2" Text="Definitions" />
+                  <ItemsControl ItemsSource="{Binding Report.Definitions, FallbackValue={x:Null}}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:DefinitionRow">
+                        <Border Classes="rowline">
+                          <Grid ColumnDefinitions="*,200,200">
+                            <TextBlock Grid.Column="0" Text="{Binding Definition}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{Binding OnUpdate, StringFormat='on update: {0}'}" Classes="muted" />
+                            <TextBlock Grid.Column="2" Text="{Binding OnDelete, StringFormat='on delete: {0}'}" Classes="muted" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Storage -->
+          <TabItem Header="Pages and size">
+            <ScrollViewer>
+              <StackPanel Margin="0,8,8,8" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="{Binding Report.StorageStatus, FallbackValue=''}" FontWeight="SemiBold"
+                             Foreground="{Binding Report.StorageTone, Converter={x:Static v:ToneBrushConverter.Instance}, FallbackValue=Black}" />
+                  <TextBlock Text="{Binding Report.StorageMessage, FallbackValue=''}" TextWrapping="Wrap" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Report.StorageFacts, FallbackValue={x:Null}}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FactRow">
+                      <Grid ColumnDefinitions="160,*" Margin="0,1">
+                        <TextBlock Grid.Column="0" Classes="muted" Text="{Binding Name}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+                  <TextBlock Classes="h2" Text="Size by table and index" />
+                  <TextBlock Text="{Binding Report.BreakdownStatus, FallbackValue=''}" FontWeight="SemiBold" VerticalAlignment="Center"
+                             Foreground="{Binding Report.BreakdownTone, Converter={x:Static v:ToneBrushConverter.Instance}, FallbackValue=Black}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Report.BreakdownMessage, FallbackValue=''}" TextWrapping="Wrap" Classes="muted" />
+                <StackPanel IsVisible="{Binding Report.HasBreakdown, FallbackValue=False}" Spacing="2">
+                  <Grid ColumnDefinitions="300,80,80,100,100,*">
+                    <TextBlock Grid.Column="0" Classes="head" Text="Object" />
+                    <TextBlock Grid.Column="1" Classes="head" Text="Kind" />
+                    <TextBlock Grid.Column="2" Classes="head" Text="Pages" TextAlignment="Right" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="3" Classes="head" Text="Size" TextAlignment="Right" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="4" Classes="head" Text="Unused" TextAlignment="Right" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="5" Classes="head" Text="Share of measured size" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Report.Breakdown, FallbackValue={x:Null}}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:BreakdownRow">
+                        <Border Classes="rowline">
+                          <Grid ColumnDefinitions="300,80,80,100,100,*">
+                            <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{Binding Kind}" />
+                            <TextBlock Grid.Column="2" Text="{Binding Pages}" TextAlignment="Right" Margin="0,0,12,0" />
+                            <TextBlock Grid.Column="3" Text="{Binding Size}" TextAlignment="Right" Margin="0,0,12,0" />
+                            <TextBlock Grid.Column="4" Text="{Binding Unused}" TextAlignment="Right" Margin="0,0,12,0" />
+                            <ProgressBar Grid.Column="5" Minimum="0" Maximum="100" Value="{Binding SharePercent}" MinWidth="120" MaxWidth="360"
+                                         HorizontalAlignment="Left" VerticalAlignment="Center" Height="8" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Observations -->
+          <TabItem Header="Observations">
+            <ScrollViewer>
+              <StackPanel Margin="0,8,8,8" Spacing="6">
+                <TextBlock Classes="muted" Text="{Binding Report.ObservationsHeader, FallbackValue=''}" TextWrapping="Wrap" />
+                <ItemsControl x:Name="ObservationsList" ItemsSource="{Binding Report.Observations, FallbackValue={x:Null}}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ObservationRow">
+                      <Border Classes="card" Margin="0,0,0,10">
+                        <StackPanel Spacing="4">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Classes="badge" Background="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}, ConverterParameter=bg}"
+                                    BorderBrush="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}}">
+                              <TextBlock Text="{Binding SeverityLabel}" FontSize="12" FontWeight="SemiBold"
+                                         Foreground="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}}" />
+                            </Border>
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Classes="muted" FontSize="12" Text="{Binding RuleId}" />
+                            <TextBlock Classes="muted" FontSize="12" Text="·" />
+                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Category}" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" />
+                          <TextBlock Text="Evidence" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
+                          <ItemsControl ItemsSource="{Binding Evidence}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String">
+                                <SelectableTextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" FontSize="13" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Classes="muted" Text="{Binding Caveat}" TextWrapping="Wrap" FontStyle="Italic" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

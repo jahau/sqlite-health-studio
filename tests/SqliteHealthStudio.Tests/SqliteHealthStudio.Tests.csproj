@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>SqliteHealthStudio.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SqliteHealthStudio.Core\SqliteHealthStudio.Core.csproj" />
+    <ProjectReference Include="..\..\src\SqliteHealthStudio.Reports\SqliteHealthStudio.Reports.csproj" />
+    <ProjectReference Include="..\..\src\SqliteHealthStudio.Cli\SqliteHealthStudio.Cli.csproj" />
+  </ItemGroup>
+
+</Project>
