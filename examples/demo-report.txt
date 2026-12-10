@@ -1,4 +1,4 @@
-sqlite-health-studio 0.1.0 (SQLite 3.54.0)
+sqlite-health-studio 0.1.0 (SQLite 3.54.1)
 File: demo.sqlite (2.2 MiB)
 Status: Problems found
 integrity_check found no errors. 3 row(s) in 1 table(s) violate foreign keys. 6 table(s), 9 index(es), 2.2 MiB. 7 observation(s), 3 worth reviewing.
