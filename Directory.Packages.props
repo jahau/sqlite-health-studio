@@ -1,7 +1,7 @@
 <Project>
   <!-- Versions are pinned centrally and locked per project. Licences: docs/license-review.md. -->
   <ItemGroup Label="Inspection engine">
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup Label="Desktop UI">
     <PackageVersion Include="Avalonia" Version="12.2.1" />
