@@ -35,18 +35,62 @@ exported as self-contained HTML or versioned JSON, without row values.
 
 ## Installation
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download). No binaries are published yet;
-build from source:
+### Prebuilt binaries
+
+Each [release](https://github.com/jahau/sqlite-health-studio/releases) has self-contained
+binaries (no .NET installation needed) and a `SHA256SUMS` file:
+
+| Platform | Archive |
+| --- | --- |
+| Windows x86-64 | `sqlite-health-studio-0.1.0-windows-x64.zip` |
+| Linux x86-64 (glibc) | `sqlite-health-studio-0.1.0-linux-x64.tar.gz` |
+| macOS Apple silicon (arm64) | `sqlite-health-studio-0.1.0-macos-arm64.tar.gz` |
+
+Each archive contains a folder `sqlite-health-studio-0.1.0/` with the desktop app
+(`SqliteHealthStudio`, `SqliteHealthStudio.exe` on Windows), the CLI (`sqlite-health`), the .NET
+runtime and libraries they share, `LICENSE`, this README and `THIRD-PARTY-NOTICES.txt` (the
+licences and copyright notices of the .NET runtime, Avalonia, SkiaSharp, HarfBuzzSharp, ANGLE,
+SQLite and the other bundled components). Keep the files together; to use the CLI from anywhere,
+put the folder on your `PATH`.
+
+Check the download first. In the directory that contains the archive and `SHA256SUMS`:
 
 ```console
-git clone https://github.com/jahau/sqlite-health-studio.git
+sha256sum --check --ignore-missing SHA256SUMS        # Linux
+shasum -a 256 --check --ignore-missing SHA256SUMS    # macOS
+```
+
+On Windows (PowerShell), compare the output of
+`(Get-FileHash sqlite-health-studio-0.1.0-windows-x64.zip -Algorithm SHA256).Hash` with the line
+for that file in `SHA256SUMS` (Get-FileHash prints upper case; the comparison is
+case-insensitive).
+
+The binaries are built by this repository's CI from the release commit and are **not
+code-signed**. Windows SmartScreen may warn on first start. macOS marks downloaded files as
+quarantined and Gatekeeper refuses to open unsigned programs; after verifying the checksum, remove
+the attribute from the unpacked folder and start the app from Terminal (there is no `.app`
+bundle):
+
+```console
+xattr -dr com.apple.quarantine sqlite-health-studio-0.1.0
+./sqlite-health-studio-0.1.0/SqliteHealthStudio
+```
+
+On Linux, Avalonia needs X11 or XWayland and the usual font libraries (`libfontconfig1`,
+`libice6`, `libsm6` on Debian and Ubuntu); the CLI needs none of them.
+
+### From source
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download):
+
+```console
+git clone --branch v0.1.0 https://github.com/jahau/sqlite-health-studio.git
 cd sqlite-health-studio
 dotnet run --project src/SqliteHealthStudio.App -c Release
 dotnet run --project src/SqliteHealthStudio.App -c Release -- examples/demo.sqlite   # open a file directly
 ```
 
-On Linux, Avalonia needs X11 or XWayland and the usual font libraries (`libfontconfig1`,
-`libice6`, `libsm6` on Debian and Ubuntu).
+Leave out `--branch v0.1.0` to build the latest commit on `main`.
 
 ## Using the app
 
@@ -172,7 +216,12 @@ dotnet test
 dotnet format --verify-no-changes
 sh scripts/update-examples.sh   # after changing report output
 sh scripts/update-demo.sh       # rebuild the demo database, examples and screenshots
+bash scripts/third-party-notices.sh notices/THIRD-PARTY-NOTICES.txt   # after a restore; needs Python 3.8+
 ```
+
+Release archives are built by CI (`release build`, `third-party notices` and `package release
+archives` jobs in [ci.yml](.github/workflows/ci.yml)); `scripts/package-release.sh` packages them
+reproducibly and writes `SHA256SUMS`.
 
 Telemetry: `dotnet test` (Microsoft.Testing.Platform) and the .NET SDK can send usage telemetry,
 and Avalonia's build tooling (`Avalonia.BuildServices`) sends anonymous build-time telemetry. Set

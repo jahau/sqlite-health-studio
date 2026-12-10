@@ -79,10 +79,130 @@ jobs:
           test "$before" = "$(sha256sum "$dir/demo.sqlite")"
           if grep -q "Member 0001\|example.invalid" "$RUNNER_TEMP/r.json"; then echo "row values leaked"; exit 1; fi
 
+  build:
+    name: release build (${{ matrix.asset }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: linux-x64
+            rid: linux-x64
+            exe: ""
+          - os: macos-latest
+            asset: macos-arm64
+            rid: osx-arm64
+            exe: ""
+          - os: windows-latest
+            asset: windows-x64
+            rid: win-x64
+            exe: .exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      OUT: publish/sqlite-health-studio-${{ matrix.asset }}
+      RID: ${{ matrix.rid }}
+      EXE: ${{ matrix.exe }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore (locked; includes the runtime packs for the release RIDs)
+        run: dotnet restore --locked-mode
+      # Both into one directory, so they share one copy of the .NET runtime. Not single-file:
+      # an unsigned single-file GUI executable was quarantined by Microsoft Defender in testing.
+      - name: Publish the CLI and the desktop app (self-contained)
+        shell: bash
+        run: |
+          for project in src/SqliteHealthStudio.Cli src/SqliteHealthStudio.App; do
+            dotnet publish "$project" -c Release -r "$RID" --self-contained --no-restore \
+              -p:DebugType=none -o "$OUT"
+          done
+          ls "$OUT" | wc -l
+      - name: Run the CLI
+        shell: bash
+        run: |
+          version=$(sed -n 's:.*<Version>\([^<]*\)</Version>.*:\1:p' Directory.Build.props | head -n 1)
+          cli="$OUT/sqlite-health$EXE"
+          test "$("$cli" --version)" = "sqlite-health $version"
+          "$cli" --help > "$RUNNER_TEMP/help.txt"
+          grep -q "Never modifies the database" "$RUNNER_TEMP/help.txt"
+          cp examples/demo.sqlite "$RUNNER_TEMP/demo.sqlite"
+          before=$(git hash-object "$RUNNER_TEMP/demo.sqlite")
+          status=0
+          "$cli" "$RUNNER_TEMP/demo.sqlite" --deterministic --json "$RUNNER_TEMP/r.json" > "$RUNNER_TEMP/r.txt" || status=$?
+          cat "$RUNNER_TEMP/r.txt"
+          test "$status" -eq 1 # the demo has foreign key violations
+          test "$before" = "$(git hash-object "$RUNNER_TEMP/demo.sqlite")"
+          grep -q '"extension_loading_disabled": true' "$RUNNER_TEMP/r.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sqlite-health-studio-${{ matrix.asset }}
+          path: ${{ env.OUT }}
+          if-no-files-found: error
+          retention-days: 30
+
+  notices:
+    name: third-party notices
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore --locked-mode
+      - run: bash scripts/third-party-notices.sh notices/THIRD-PARTY-NOTICES.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sqlite-health-studio-third-party-notices
+          path: notices/THIRD-PARTY-NOTICES.txt
+          if-no-files-found: error
+          retention-days: 30
+
+  package:
+    name: package release archives
+    needs: [build, notices]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: sqlite-health-studio-*
+          path: artifacts
+      - run: bash scripts/package-release.sh artifacts dist
+      - name: Check the archives
+        run: |
+          version=$(sed -n 's:.*<Version>\([^<]*\)</Version>.*:\1:p' Directory.Build.props | head -n 1)
+          tar -tvzf "dist/sqlite-health-studio-$version-macos-arm64.tar.gz"
+          unzip -Z "dist/sqlite-health-studio-$version-windows-x64.zip"
+          mkdir extracted
+          tar -xzf "dist/sqlite-health-studio-$version-linux-x64.tar.gz" -C extracted
+          ls -l "extracted/sqlite-health-studio-$version"
+          test "$("extracted/sqlite-health-studio-$version/sqlite-health" --version)" = "sqlite-health $version"
+      - name: Check that packaging is reproducible
+        run: |
+          bash scripts/package-release.sh artifacts dist-again
+          cmp dist/SHA256SUMS dist-again/SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-archives
+          path: dist
+          if-no-files-found: error
+          retention-days: 30
+
   ci:
     name: ci
     if: always()
-    needs: [test, checks]
+    needs: [test, checks, build, notices, package]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
