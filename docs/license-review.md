@@ -11,9 +11,9 @@ below (MIT, Apache-2.0, BSD and OFL all require keeping their notices); no depen
 
 | Package | Version | Licence | Notes |
 |---|---|---|---|
-| Microsoft.Data.Sqlite, Microsoft.Data.Sqlite.Core | 10.0.16 | MIT | ADO.NET provider, maintained by the .NET team (EF Core repository). |
-| SQLitePCLRaw.bundle_e_sqlite3, .core, .provider.e_sqlite3 | 2.1.14 | Apache-2.0 | P/Invoke layer. Apache-2.0 is compatible with MIT for use and redistribution; keep its licence text and any NOTICE when shipping binaries. |
-| SQLitePCLRaw.lib.e_sqlite3 (native `e_sqlite3`, SQLite 3.54.0) | 2.1.14 | Apache-2.0 (packaging); SQLite itself is public domain | SQLite's public-domain dedication places no conditions on use. |
+| Microsoft.Data.Sqlite, Microsoft.Data.Sqlite.Core | 11.0.1 | MIT | ADO.NET provider, maintained by the .NET team (EF Core repository). Targets net10.0. |
+| SQLitePCLRaw.bundle_e_sqlite3, .config.e_sqlite3, .core, .provider.e_sqlite3 | 3.0.5 | Apache-2.0 | P/Invoke layer. Apache-2.0 is compatible with MIT for use and redistribution; keep its licence text and any NOTICE when shipping binaries. |
+| SQLite (native `e_sqlite3`, SQLite 3.54.1) | 3.54.1 | Public domain ("SQLite is Public Domain", package `LICENSE.txt`); packaging by SourceGear | Replaces `SQLitePCLRaw.lib.e_sqlite3` from SQLitePCLRaw 3.x on. Pinned in `Directory.Packages.props` so the engine does not fall back to the 3.53.4 that bundle 3.0.5 asks for. SQLite's public-domain dedication places no conditions on use. |
 
 `SqliteHealthStudio.Reports` adds no packages (it uses `System.Text.Json` from the .NET runtime, MIT).
 

@@ -2,6 +2,10 @@
   <!-- Versions are pinned centrally and locked per project. Licences: docs/license-review.md. -->
   <ItemGroup Label="Inspection engine">
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <!-- Native e_sqlite3 build (SQLitePCLRaw 3.x ships it as the "SQLite" package). Pinned because
+         SQLitePCLRaw.bundle_e_sqlite3 3.0.5 would otherwise pull SQLite 3.53.4, older than the 3.54.0
+         that SQLitePCLRaw 2.1.14 bundled. -->
+    <PackageVersion Include="SQLite" Version="3.54.1" />
   </ItemGroup>
   <ItemGroup Label="Desktop UI">
     <PackageVersion Include="Avalonia" Version="12.2.1" />
