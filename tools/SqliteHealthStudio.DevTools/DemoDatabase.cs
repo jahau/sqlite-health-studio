@@ -103,7 +103,77 @@ internal static class DemoDatabase
         DELETE FROM import_staging;
         """;
 
-    public static void Build(string path)
+    /// <summary>
+    /// The demo schema as a hypothetical next release might change it, for examples/demo-next.sqlite. Schema only, no rows.
+    /// Compared with demo.sqlite it adds, removes and changes tables, columns, defaults, NOT NULL, a primary key, indexes
+    /// (one partial), a UNIQUE constraint, foreign key actions and views, and keeps the trigger.
+    /// </summary>
+    public const string NextSql = """
+        PRAGMA journal_mode=DELETE;
+        PRAGMA page_size=4096;
+        PRAGMA user_version=4;
+        PRAGMA application_id=1397244740;
+
+        CREATE TABLE branches (
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL UNIQUE,
+            opened_on TEXT,
+            phone TEXT
+        );
+        CREATE TABLE members (
+            id INTEGER PRIMARY KEY,
+            display_name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            home_branch_id INTEGER REFERENCES branches(id) ON DELETE SET NULL,
+            joined_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'active'
+        );
+        CREATE INDEX members_home_branch ON members(home_branch_id);
+        CREATE TABLE books (
+            isbn TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            author TEXT NOT NULL,
+            branch_id INTEGER NOT NULL REFERENCES branches(id),
+            published TEXT
+        ) WITHOUT ROWID;
+        CREATE INDEX books_branch ON books(branch_id);
+        CREATE INDEX books_title_author ON books(title, author);
+        CREATE TABLE loans (
+            id INTEGER PRIMARY KEY,
+            member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+            isbn TEXT NOT NULL REFERENCES books(isbn),
+            loaned_on TEXT NOT NULL,
+            due_on TEXT NOT NULL DEFAULT (date('now', '+21 days')),
+            returned_on TEXT
+        );
+        CREATE INDEX loans_member ON loans(member_id);
+        CREATE INDEX loans_isbn ON loans(isbn);
+        CREATE INDEX loans_open ON loans(member_id) WHERE returned_on IS NULL;
+        CREATE TABLE audit_events (
+            id INTEGER PRIMARY KEY,
+            at TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            detail TEXT
+        );
+        CREATE INDEX audit_events_at ON audit_events(at);
+        CREATE TABLE reservations (
+            id INTEGER PRIMARY KEY,
+            member_id INTEGER NOT NULL REFERENCES members(id),
+            isbn TEXT NOT NULL REFERENCES books(isbn),
+            reserved_on TEXT NOT NULL,
+            UNIQUE (member_id, isbn)
+        );
+        CREATE VIEW open_loans AS SELECT id, member_id, isbn, loaned_on, due_on FROM loans WHERE returned_on IS NULL;
+        CREATE VIEW overdue_loans AS SELECT id, member_id, isbn, due_on FROM loans WHERE returned_on IS NULL AND due_on < date('now');
+        CREATE TRIGGER loans_return_after_loan BEFORE UPDATE OF returned_on ON loans
+            WHEN NEW.returned_on < OLD.loaned_on BEGIN SELECT RAISE(ABORT, 'return before loan'); END;
+        """;
+
+    public static void Build(string path) => Build(path, Sql);
+
+    public static void BuildNext(string path) => Build(path, NextSql);
+
+    private static void Build(string path, string sql)
     {
         var full = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
@@ -116,7 +186,7 @@ internal static class DemoDatabase
         {
             connection.Open();
             using var command = connection.CreateCommand();
-            command.CommandText = Sql;
+            command.CommandText = sql;
             command.ExecuteNonQuery();
         }
 

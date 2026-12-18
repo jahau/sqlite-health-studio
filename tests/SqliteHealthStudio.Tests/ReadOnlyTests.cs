@@ -38,6 +38,33 @@ public class ReadOnlyTests
         Assert.Equal(filesBefore, Directory.GetFiles(dir.Root).Order(StringComparer.Ordinal).ToList());
     }
 
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void SchemaComparisonChangesNeitherFile(string kind)
+    {
+        using var dir = new TempDir();
+        var left = Fixtures.Healthy(dir.File("left.sqlite"));
+        var right = dir.File(kind + ".sqlite");
+        _ = kind switch
+        {
+            "healthy" => Fixtures.Create(right, "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT); CREATE VIEW v AS SELECT * FROM customers;"),
+            "findings" => Fixtures.WithFindings(right),
+            "malformed" => Fixtures.Malformed(right),
+            "mismatch" => Fixtures.ForeignKeyMismatch(right),
+            _ => Fixtures.EmptySchema(right),
+        };
+        SqliteConnection.ClearAllPools();
+        var before = (FileFingerprint.Of(left), FileFingerprint.Of(right));
+        var filesBefore = Directory.GetFiles(dir.Root).Order(StringComparer.Ordinal).ToList();
+
+        var comparer = new Core.Comparison.SchemaComparer();
+        comparer.Compare(left, right, cancellationToken: TestContext.Current.CancellationToken);
+        comparer.Compare(right, left, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(before, (FileFingerprint.Of(left), FileFingerprint.Of(right)));
+        Assert.Equal(filesBefore, Directory.GetFiles(dir.Root).Order(StringComparer.Ordinal).ToList());
+    }
+
     [Fact]
     public void WalDatabaseWithActiveWriterIsUnchanged()
     {

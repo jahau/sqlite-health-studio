@@ -56,4 +56,13 @@ public static class Format
         OverallStatus.Unreadable => "Could not be inspected",
         _ => status.ToString(),
     };
+
+    public static string Status(Comparison.ComparisonStatus status) => status switch
+    {
+        Comparison.ComparisonStatus.Identical => "Identical",
+        Comparison.ComparisonStatus.Different => "Differences found",
+        Comparison.ComparisonStatus.Incomplete => "Incomplete",
+        Comparison.ComparisonStatus.Unreadable => "Could not be compared",
+        _ => status.ToString(),
+    };
 }

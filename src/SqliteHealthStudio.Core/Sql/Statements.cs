@@ -35,11 +35,16 @@ internal static partial class Statements
     /// <summary>Prepares against dbstat without reading a page: fails with "no such table" when dbstat is missing.</summary>
     public const string DbstatProbe = "SELECT name FROM dbstat('main') LIMIT 0";
 
+    // Schema comparison: the same PRAGMAs as above with the columns the comparison needs (defaults, MATCH).
+    public const string TableColumns = "SELECT cid, name, type, \"notnull\", dflt_value, pk, hidden FROM pragma_table_xinfo(@name)";
+    public const string ForeignKeyDetails =
+        "SELECT id, seq, \"table\", \"from\", \"to\", on_update, on_delete, \"match\" FROM pragma_foreign_key_list(@name)";
+
     private static readonly HashSet<string> Fixed = new(StringComparer.Ordinal)
     {
         DbstatProbe, Begin, Rollback, SqliteVersion, CompileOptions, QueryOnly, PageSize, PageCount, FreelistCount, JournalMode,
         AutoVacuum, Encoding, UserVersion, ApplicationId, SchemaVersion, TableList, SchemaObjects, TableXInfo, IndexList,
-        IndexXInfo, ForeignKeyList, Dbstat,
+        IndexXInfo, ForeignKeyList, Dbstat, TableColumns, ForeignKeyDetails,
     };
 
     public static string IntegrityCheck(int maxErrors) =>
