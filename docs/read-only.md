@@ -29,6 +29,16 @@ Every inspection opens its own connection (`src/SqliteHealthStudio.Core/Sql/Read
 6. **Statement allowlist.** `Statements.IsAllowed` accepts only the fixed statements in
    `Statements.cs` and three templates whose only variable part is a quoted identifier or a number.
 
+Schema comparison (`SchemaComparer`, `sqlite-health compare-schema`) opens each of the two files
+with this same session and the same options (busy timeout, immutable). It reads `sqlite_version()`,
+`PRAGMA journal_mode`, `sqlite_schema` and `PRAGMA table_list`, `table_xinfo`, `index_list`,
+`index_xinfo` and `foreign_key_list` inside one `BEGIN … ROLLBACK` read transaction per file. The
+only statements added for it are two `SELECT … FROM pragma_table_xinfo(@name)` and
+`pragma_foreign_key_list(@name)` variants that also return `dflt_value` and `match`; no authorizer
+entry was added. View and trigger definitions are read as text from `sqlite_schema`: views are never
+queried and triggers are disabled on the connection, so stored SQL never runs. Comparison output is
+written only to the path you choose, and never over either database or its side files.
+
 Tests (`tests/SqliteHealthStudio.Tests/ReadOnlyTests.cs`):
 
 - a full inspection of healthy, findings, malformed, foreign-key-mismatch and empty databases
@@ -38,7 +48,11 @@ Tests (`tests/SqliteHealthStudio.Tests/ReadOnlyTests.cs`):
 - `VACUUM`, `REINDEX`, `ANALYZE`, PRAGMA assignments, `wal_checkpoint`, `writable_schema`, DML,
   DDL, `ATTACH` and `load_extension` are refused by the allowlist, **and** still refused when the
   allowlist is bypassed (authorizer, `query_only`, read-only open);
-- CI additionally inspects a copy of the demo database with file mode `0444`.
+- comparing the schemas of the same kinds of databases in both directions leaves both files' bytes
+  and modification times unchanged and creates no files, and comparing with a WAL database that has
+  an active writer leaves its main file and `-wal` file unchanged (`SchemaComparisonTests.cs`);
+- CI additionally inspects a copy of the demo database, and compares the schemas of copies of the
+  two demo databases, with file mode `0444`.
 
 ## Rollback-journal databases
 
