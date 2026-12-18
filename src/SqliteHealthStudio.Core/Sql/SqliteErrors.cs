@@ -24,6 +24,10 @@ internal static class SqliteErrors
 
     public static bool IsCorrupt(SqliteException ex) => ex.SqliteErrorCode is Corrupt or NotADb;
 
+    /// <summary>SQLite could not parse a CREATE statement in sqlite_schema (damaged, or syntax from a newer SQLite).</summary>
+    public static bool IsMalformedSchema(SqliteException ex) =>
+        ex.Message.Contains("malformed database schema", StringComparison.OrdinalIgnoreCase);
+
     public static string Describe(SqliteException ex)
     {
         var detail = $" (SQLite error {ex.SqliteExtendedErrorCode}: {Detail(ex)})";
