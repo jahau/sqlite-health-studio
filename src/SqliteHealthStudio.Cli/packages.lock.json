@@ -44,7 +44,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Data.Sqlite": "[11.0.1, )",
-          "SQLite": "[3.54.1, )"
+          "SQLite": "[3.55.0, )"
         }
       },
       "sqlitehealthstudio.reports": {
@@ -66,33 +66,33 @@
       },
       "SQLite": {
         "type": "CentralTransitive",
-        "requested": "[3.54.1, )",
-        "resolved": "3.54.1",
-        "contentHash": "PVpXeQFwnsQ1vXFEiZR3JYYdzmsPLtxObig62uHVfeVOVX8hAemTpr3bRC1n+eVvrohV2BQ/fuQpXaj59uVnHw=="
+        "requested": "[3.55.0, )",
+        "resolved": "3.55.0",
+        "contentHash": "oJtI001kiJdZmmOvWPXnNticFTMMn0rZd3vJBb++LutrGgIHZNb3aSWa2b8M+kJ3u8kloH5df8Uj7rcHh8NfMw=="
       }
     },
     "net10.0/linux-x64": {
       "SQLite": {
         "type": "CentralTransitive",
-        "requested": "[3.54.1, )",
-        "resolved": "3.54.1",
-        "contentHash": "PVpXeQFwnsQ1vXFEiZR3JYYdzmsPLtxObig62uHVfeVOVX8hAemTpr3bRC1n+eVvrohV2BQ/fuQpXaj59uVnHw=="
+        "requested": "[3.55.0, )",
+        "resolved": "3.55.0",
+        "contentHash": "oJtI001kiJdZmmOvWPXnNticFTMMn0rZd3vJBb++LutrGgIHZNb3aSWa2b8M+kJ3u8kloH5df8Uj7rcHh8NfMw=="
       }
     },
     "net10.0/osx-arm64": {
       "SQLite": {
         "type": "CentralTransitive",
-        "requested": "[3.54.1, )",
-        "resolved": "3.54.1",
-        "contentHash": "PVpXeQFwnsQ1vXFEiZR3JYYdzmsPLtxObig62uHVfeVOVX8hAemTpr3bRC1n+eVvrohV2BQ/fuQpXaj59uVnHw=="
+        "requested": "[3.55.0, )",
+        "resolved": "3.55.0",
+        "contentHash": "oJtI001kiJdZmmOvWPXnNticFTMMn0rZd3vJBb++LutrGgIHZNb3aSWa2b8M+kJ3u8kloH5df8Uj7rcHh8NfMw=="
       }
     },
     "net10.0/win-x64": {
       "SQLite": {
         "type": "CentralTransitive",
-        "requested": "[3.54.1, )",
-        "resolved": "3.54.1",
-        "contentHash": "PVpXeQFwnsQ1vXFEiZR3JYYdzmsPLtxObig62uHVfeVOVX8hAemTpr3bRC1n+eVvrohV2BQ/fuQpXaj59uVnHw=="
+        "requested": "[3.55.0, )",
+        "resolved": "3.55.0",
+        "contentHash": "oJtI001kiJdZmmOvWPXnNticFTMMn0rZd3vJBb++LutrGgIHZNb3aSWa2b8M+kJ3u8kloH5df8Uj7rcHh8NfMw=="
       }
     }
   }

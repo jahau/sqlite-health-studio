@@ -32,6 +32,8 @@ All notable changes are documented here. The format follows
 
 - The toolbar has a **Compare schemas…** button; the screenshots were re-rendered. Inspection
   reports (HTML, JSON `1.0`, text) are unchanged.
+- Bundled native SQLite 3.54.1 → 3.55.0 and Avalonia 12.2.1 → 12.2.2. Reports now show
+  `SQLite 3.55.0`; the committed examples were regenerated, nothing else in them changed.
 
 ## [0.1.0] - 2026-12-10
 

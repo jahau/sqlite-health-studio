@@ -14,7 +14,7 @@ see [Binary releases](#binary-releases). No dependency is copyleft.
 |---|---|---|---|
 | Microsoft.Data.Sqlite, Microsoft.Data.Sqlite.Core | 11.0.1 | MIT | ADO.NET provider, maintained by the .NET team (EF Core repository). Targets net10.0. |
 | SQLitePCLRaw.bundle_e_sqlite3, .config.e_sqlite3, .core, .provider.e_sqlite3 | 3.0.5 | Apache-2.0 | P/Invoke layer. Apache-2.0 is compatible with MIT for use and redistribution; keep its licence text and any NOTICE when shipping binaries. |
-| SQLite (native `e_sqlite3`, SQLite 3.54.1) | 3.54.1 | Public domain ("SQLite is Public Domain", package `LICENSE.txt`); packaging by SourceGear | Replaces `SQLitePCLRaw.lib.e_sqlite3` from SQLitePCLRaw 3.x on. Pinned in `Directory.Packages.props` so the engine does not fall back to the 3.53.4 that bundle 3.0.5 asks for. SQLite's public-domain dedication places no conditions on use. |
+| SQLite (native `e_sqlite3`, SQLite 3.55.0) | 3.55.0 | Public domain ("SQLite is Public Domain", package `LICENSE.txt`); packaging by SourceGear | Replaces `SQLitePCLRaw.lib.e_sqlite3` from SQLitePCLRaw 3.x on. Pinned in `Directory.Packages.props` so the engine does not fall back to the 3.53.4 that bundle 3.0.5 asks for. SQLite's public-domain dedication places no conditions on use. |
 
 `SqliteHealthStudio.Reports` adds no packages (it uses `System.Text.Json` from the .NET runtime, MIT).
 
@@ -22,8 +22,8 @@ see [Binary releases](#binary-releases). No dependency is copyleft.
 
 | Package | Version | Licence | Notes |
 |---|---|---|---|
-| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Win32, Avalonia.X11, Avalonia.Native, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.HarfBuzz, Avalonia.Skia, Avalonia.Remote.Protocol | 12.2.1 | MIT | UI framework. |
-| Avalonia.Fonts.Inter | 12.2.1 | MIT (package); the Inter font is SIL Open Font License 1.1 | OFL permits bundling and redistribution with software; the font may not be sold on its own. |
+| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Win32, Avalonia.X11, Avalonia.Native, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.HarfBuzz, Avalonia.Skia, Avalonia.Remote.Protocol | 12.2.2 | MIT | UI framework. |
+| Avalonia.Fonts.Inter | 12.2.2 | MIT (package); the Inter font is SIL Open Font License 1.1 | OFL permits bundling and redistribution with software; the font may not be sold on its own. |
 | Avalonia.Angle.Windows.Natives | 2.1.27548.20260419 | BSD-3-Clause (ANGLE) | Windows OpenGL ES backend (`av_libglesv2.dll`). **Resolved for v0.1.0:** the package's nuspec declares `<license type="file">LICENSE</license>`, and that file is ANGLE's BSD-3-Clause licence ("Copyright 2018 The ANGLE Project Authors"). Built from AvaloniaUI/angle (commit `1c89805` per the nuspec). The file is reproduced in `THIRD-PARTY-NOTICES.txt`. |
 | SkiaSharp, SkiaSharp.NativeAssets.* | 3.119.4 | MIT (Skia: BSD-3-Clause) | Rendering. |
 | HarfBuzzSharp, HarfBuzzSharp.NativeAssets.* | 8.3.1.3 | MIT (HarfBuzz: "Old MIT") | Text shaping. |
@@ -84,7 +84,7 @@ CLI for Windows x86-64, Linux x86-64 and macOS arm64.
 |---|---|---|---|
 | xunit.v3 (and its .assert, .common, .core, .extensibility.core, .runner packages) | 4.0.4 | Apache-2.0 | test framework |
 | Microsoft.Testing.Platform and extensions | (locked) | MIT | test runner; telemetry opt out with `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` |
-| Avalonia.Headless, Avalonia.Headless.XUnit | 12.2.1 | MIT | headless UI tests and screenshot rendering |
+| Avalonia.Headless, Avalonia.Headless.XUnit | 12.2.2 | MIT | headless UI tests and screenshot rendering |
 
 Exact versions of every transitive package are in the `packages.lock.json` file of each project;
 CI restores in locked mode.
