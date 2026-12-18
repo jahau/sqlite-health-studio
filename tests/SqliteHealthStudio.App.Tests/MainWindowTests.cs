@@ -10,6 +10,7 @@ using SqliteHealthStudio.App.Tests;
 using SqliteHealthStudio.App.ViewModels;
 using SqliteHealthStudio.App.Views;
 using SqliteHealthStudio.Core;
+using SqliteHealthStudio.Core.Comparison;
 
 [assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
 
@@ -190,6 +191,102 @@ public class MainWindowTests
         Assert.Equal(1280, frame.PixelSize.Width);
         Assert.Equal(820, frame.PixelSize.Height);
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task CompareSchemasOpensAComparisonWindowWithTheCurrentDatabase()
+    {
+        var (window, vm) = Open();
+        Assert.True(vm.CompareSchemasCommand.CanExecute(null));
+        await vm.InspectAsync(Demo);
+        vm.CompareSchemasCommand.Execute(null);
+        Pump();
+
+        var comparison = Assert.IsType<SchemaComparisonWindow>(Assert.Single(window.OwnedWindows));
+        var cvm = Assert.IsType<SchemaComparisonViewModel>(comparison.DataContext);
+        Assert.Equal(Path.GetFullPath(Demo), cvm.LeftPath);
+        Assert.Null(cvm.RightPath);
+        Assert.True(cvm.ShowIntro);
+        Assert.False(cvm.CompareCommand.CanExecute(null));
+        comparison.Close();
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task ComparisonWindowShowsGroupedDifferencesAndExports()
+    {
+        var next = Path.Combine(Path.GetDirectoryName(Demo)!, "demo-next.sqlite");
+        var before = (Fingerprint(Demo), Fingerprint(next));
+        var vm = new SchemaComparisonViewModel(new SchemaComparer(), Demo) { RightPath = next };
+        var window = new SchemaComparisonWindow { DataContext = vm, Width = 1280, Height = 820 };
+        window.Show();
+        Assert.True(vm.CompareCommand.CanExecute(null));
+
+        await vm.CompareAsync();
+        Pump();
+
+        Assert.Equal("Differences found", Find<TextBlock>(window, "ComparisonStatus").Text);
+        Assert.Equal("demo.sqlite", Find<TextBlock>(window, "LeftName").Text);
+        Assert.Equal("demo-next.sqlite", Find<TextBlock>(window, "RightName").Text);
+        Assert.StartsWith("Done in", Find<TextBlock>(window, "ComparisonStatusLine").Text, StringComparison.Ordinal);
+        Assert.Equal(vm.Groups.Count, Find<ItemsControl>(window, "DifferenceGroups").ItemCount);
+        Assert.Equal(["Tables", "Columns", "Indexes and UNIQUE constraints", "Foreign keys", "Views"],
+            vm.Groups.Select(g => g.Title).ToList());
+        var tables = vm.Groups[0].Rows;
+        Assert.Contains(tables, r => r.Change == "Added" && r.Description.StartsWith("Table reservations", StringComparison.Ordinal) && r.HasAfter && !r.HasBefore);
+        Assert.Contains(tables, r => r.Change == "Removed" && r.Description.StartsWith("Table import_staging", StringComparison.Ordinal));
+        Assert.Contains(vm.Groups[1].Rows, r => r.Change == "Changed" && r.Description.Contains("NOT NULL changed from no to yes", StringComparison.Ordinal) && !r.HasBefore);
+
+        var dir = Directory.CreateTempSubdirectory("shs-ui-");
+        try
+        {
+            var json = await vm.ExportAsync("json", Path.Combine(dir.FullName, "c.json"));
+            var text = await vm.ExportAsync("txt", Path.Combine(dir.FullName, "c.txt"));
+            Assert.NotNull(json);
+            Assert.NotNull(text);
+            Assert.Contains("\"kind\": \"schema_comparison\"", await File.ReadAllTextAsync(json), StringComparison.Ordinal);
+            foreach (var file in new[] { json, text })
+            {
+                var content = await File.ReadAllTextAsync(file);
+                Assert.DoesNotContain("Member 0001", content, StringComparison.Ordinal);
+                Assert.DoesNotContain(Path.GetFullPath(Demo), content, StringComparison.Ordinal);
+            }
+
+            Assert.Null(await vm.ExportAsync("json", next));
+            Assert.Contains("Refusing", vm.StatusText, StringComparison.Ordinal);
+        }
+        finally
+        {
+            window.Close();
+            dir.Delete(recursive: true);
+        }
+
+        vm.SwapCommand.Execute(null);
+        Assert.Equal(Path.GetFullPath(next), vm.LeftPath);
+        Assert.Equal(before, (Fingerprint(Demo), Fingerprint(next)));
+    }
+
+    [AvaloniaFact]
+    public async Task ComparisonWindowExplainsUnreadableFiles()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "shs-ui-" + Guid.NewGuid().ToString("N") + ".sqlite");
+        await File.WriteAllTextAsync(path, "this is not a database, just text");
+        try
+        {
+            var vm = new SchemaComparisonViewModel(new SchemaComparer(), Demo) { RightPath = path };
+            var window = new SchemaComparisonWindow { DataContext = vm, Width = 1280, Height = 820 };
+            window.Show();
+            await vm.CompareAsync();
+            Pump();
+            Assert.Equal("Could not be compared", Find<TextBlock>(window, "ComparisonStatus").Text);
+            Assert.Contains(vm.Databases, d => d.Side.StartsWith("Right", StringComparison.Ordinal) && d.Detail.Contains("not a SQLite 3 database", StringComparison.Ordinal));
+            Assert.False(vm.HasDifferences);
+            window.Close();
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     private static string Fingerprint(string path)

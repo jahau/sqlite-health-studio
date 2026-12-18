@@ -7,6 +7,32 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Read-only schema comparison of two databases (`SqliteHealthStudio.Core.Comparison`): tables,
+  columns, declared types, NOT NULL, defaults, generated columns, primary keys, `WITHOUT ROWID`,
+  `STRICT`, column order, indexes (unique, partial, expression), UNIQUE constraints, foreign keys
+  and their actions, views and triggers, reported as added, removed or changed. Uses the same
+  read-only session, authorizer and statement allowlist as an inspection, reads only
+  `sqlite_schema` and metadata PRAGMAs in one read transaction per file, never runs view or
+  trigger SQL and never generates migrations. Locked, malformed, non-SQLite and unsupported files
+  are explained; WAL databases are read including their `-wal` file.
+- `sqlite-health compare-schema LEFT RIGHT [--format text|json] [--output FILE]` with exit codes
+  `0` identical, `1` differences found, `2` usage error, `3` a schema could not be read, and
+  `sqlite-health schema comparison`.
+- Schema comparison JSON with its own versioned schema (`kind` `schema_comparison`,
+  `schema_version` `1.0`, `schemas/schema-comparison-v1.schema.json`) and a text format; both
+  deterministic with `--deterministic`.
+- **Compare schemas…** in the desktop app: a separate window that compares two files, groups the
+  differences by object type and exports JSON or text.
+- `examples/demo-next.sqlite` (schema only) and the example comparison
+  `examples/demo-schema-diff.{txt,json}`, checked by CI; a screenshot of the comparison window.
+
+### Changed
+
+- The toolbar has a **Compare schemas…** button; the screenshots were re-rendered. Inspection
+  reports (HTML, JSON `1.0`, text) are unchanged.
+
 ## [0.1.0] - 2026-12-10
 
 First release.

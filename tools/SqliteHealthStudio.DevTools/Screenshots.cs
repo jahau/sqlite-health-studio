@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using SqliteHealthStudio.App.ViewModels;
 using SqliteHealthStudio.App.Views;
 using SqliteHealthStudio.Core;
+using SqliteHealthStudio.Core.Comparison;
 
 namespace SqliteHealthStudio.DevTools;
 
@@ -49,6 +50,23 @@ public static class Screenshots
 
             window.Close();
             return (IReadOnlyList<string>)written;
+        }, CancellationToken.None);
+    }
+
+    /// <summary>Renders the schema comparison window after comparing two real databases through its real view model.</summary>
+    public static async Task<string> CaptureComparisonAsync(string left, string right, string outputFile)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputFile))!);
+        var session = HeadlessUnitTestSession.StartNew(typeof(Screenshots));
+        return await session.Dispatch(async () =>
+        {
+            var vm = new SchemaComparisonViewModel(new SchemaComparer(), left) { RightPath = right };
+            var window = new SchemaComparisonWindow { DataContext = vm, Width = 1280, Height = 820 };
+            window.Show();
+            await vm.CompareAsync();
+            var written = Save(window, outputFile);
+            window.Close();
+            return written;
         }, CancellationToken.None);
     }
 

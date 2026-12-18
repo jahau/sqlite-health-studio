@@ -26,6 +26,14 @@ public static class Tone
         OverallStatus.Attention or OverallStatus.Incomplete => Warn,
         _ => Bad,
     };
+
+    public static string Of(Core.Comparison.ComparisonStatus status) => status switch
+    {
+        Core.Comparison.ComparisonStatus.Identical => Ok,
+        Core.Comparison.ComparisonStatus.Different => Info,
+        Core.Comparison.ComparisonStatus.Incomplete => Warn,
+        _ => Bad,
+    };
 }
 
 public sealed record SummaryCard(string Title, string Value, string Detail, string Tone);

@@ -1,0 +1,153 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SqliteHealthStudio.App.ViewModels"
+        xmlns:v="using:SqliteHealthStudio.App.Views"
+        x:Class="SqliteHealthStudio.App.Views.SchemaComparisonWindow"
+        x:DataType="vm:SchemaComparisonViewModel"
+        Title="Compare schemas - SQLite Health Studio"
+        Width="1280" Height="820" MinWidth="760" MinHeight="480"
+        Background="White">
+
+  <DockPanel>
+    <!-- Toolbar -->
+    <Border DockPanel.Dock="Top" Background="#F6F8FA" BorderBrush="#D1D9E0" BorderThickness="0,0,0,1" Padding="12,8">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="10">
+          <Button Grid.Row="0" Grid.Column="0" Content="Left (before)…" Command="{Binding ChooseLeftCommand}" MinWidth="130" />
+          <TextBlock Grid.Row="0" Grid.Column="1" x:Name="LeftName" Text="{Binding LeftName}" ToolTip.Tip="{Binding LeftPath}"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+          <Button Grid.Row="1" Grid.Column="0" Content="Right (after)…" Command="{Binding ChooseRightCommand}" MinWidth="130" />
+          <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RightName" Text="{Binding RightName}" ToolTip.Tip="{Binding RightPath}"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+        </Grid>
+        <WrapPanel Orientation="Horizontal">
+          <Button x:Name="CompareButton" Content="Compare schemas" Command="{Binding CompareCommand}" Classes="accent" Margin="0,0,8,0" />
+          <Button Content="Swap sides" Command="{Binding SwapCommand}" Margin="0,0,8,0" />
+          <Button Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,16,0" />
+          <Button Content="Export JSON…" Command="{Binding ExportJsonCommand}" Margin="0,0,8,0" />
+          <Button Content="Export text…" Command="{Binding ExportTextCommand}" Margin="0,0,8,0" />
+          <CheckBox Content="Full paths in exports" IsChecked="{Binding IncludeFullPath}"
+                    ToolTip.Tip="Off by default: exports contain file names only. They never contain row values." />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Status bar -->
+    <Border DockPanel.Dock="Bottom" Background="#F6F8FA" BorderBrush="#D1D9E0" BorderThickness="0,1,0,0" Padding="12,6">
+      <DockPanel>
+        <Border DockPanel.Dock="Left" Classes="badge" Background="#DAFBE1" BorderBrush="#1A7F37" Margin="0,0,10,0">
+          <TextBlock Text="Read-only" Foreground="#1A7F37" FontWeight="SemiBold" FontSize="12" />
+        </Border>
+        <ProgressBar DockPanel.Dock="Right" Width="180" IsIndeterminate="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        <TextBlock x:Name="ComparisonStatusLine" Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+
+    <Grid>
+      <!-- Introduction -->
+      <ScrollViewer IsVisible="{Binding ShowIntro}">
+        <StackPanel MaxWidth="760" Margin="32,32" Spacing="12">
+          <TextBlock Text="Compare database schemas" FontSize="26" FontWeight="SemiBold" />
+          <TextBlock TextWrapping="Wrap" FontSize="15"
+                     Text="Choose a left (before) and a right (after) SQLite database. Their tables and columns, declared types, NOT NULL, defaults, primary keys, indexes, UNIQUE constraints, foreign keys, views and triggers are compared, and every added, removed and changed element is listed." />
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Read-only, like an inspection" FontWeight="SemiBold" />
+              <TextBlock TextWrapping="Wrap" Text="• Both files are opened with mode=ro and query_only, and only the schema is read: sqlite_schema and metadata PRAGMAs, in one read transaction per file." />
+              <TextBlock TextWrapping="Wrap" Text="• Views and triggers are compared by their stored CREATE statements; they are never run. No rows are read." />
+              <TextBlock TextWrapping="Wrap" Text="• Nothing is generated or applied: the result describes differences, it is not a migration." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Result -->
+      <ScrollViewer IsVisible="{Binding HasResult}">
+        <StackPanel Margin="16,12,16,12" Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="Schema comparison" FontSize="22" FontWeight="SemiBold" />
+            <Border Classes="badge" Background="{Binding ResultTone, Converter={x:Static v:ToneBrushConverter.Instance}, ConverterParameter=bg}"
+                    BorderBrush="{Binding ResultTone, Converter={x:Static v:ToneBrushConverter.Instance}}">
+              <TextBlock x:Name="ComparisonStatus" Text="{Binding ResultStatus}" FontWeight="SemiBold"
+                         Foreground="{Binding ResultTone, Converter={x:Static v:ToneBrushConverter.Instance}}" />
+            </Border>
+          </StackPanel>
+          <TextBlock x:Name="ComparisonSummary" Text="{Binding Summary}" TextWrapping="Wrap" />
+
+          <ItemsControl ItemsSource="{Binding Databases}" Margin="0,6,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ComparedDatabaseCard">
+                <Border Classes="card" Width="590">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Classes="muted" Text="{Binding Side}" FontSize="12" />
+                      <TextBlock Text="{Binding Status}" FontSize="12" FontWeight="SemiBold"
+                                 Foreground="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding FileName}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="muted" Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <ItemsControl x:Name="DifferenceGroups" ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DifferenceGroup">
+                <StackPanel Spacing="2" Margin="0,0,0,8">
+                  <TextBlock Classes="h2" Text="{Binding Header}" />
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:DifferenceRow">
+                        <Border Classes="rowline">
+                          <Grid ColumnDefinitions="90,*">
+                            <Border Grid.Column="0" Classes="badge" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                    Background="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}, ConverterParameter=bg}"
+                                    BorderBrush="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}}">
+                              <TextBlock Text="{Binding Change}" FontSize="12" FontWeight="SemiBold"
+                                         Foreground="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                              <SelectableTextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                              <SelectableTextBlock Classes="muted" Text="{Binding Before, StringFormat='Before: {0}'}" IsVisible="{Binding HasBefore}"
+                                                   TextWrapping="Wrap" FontSize="12" Foreground="#59636E" />
+                              <SelectableTextBlock Text="{Binding After, StringFormat='After: {0}'}" IsVisible="{Binding HasAfter}"
+                                                   TextWrapping="Wrap" FontSize="12" Foreground="#59636E" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Classes="h2" Text="Notes on this comparison" />
+          <ItemsControl ItemsSource="{Binding Notices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:NoticeRow">
+                <Border Classes="card" Background="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}, ConverterParameter=bg}">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Foreground="{Binding Tone, Converter={x:Static v:ToneBrushConverter.Instance}}" />
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>
