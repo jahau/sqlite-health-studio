@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.0",
+  "kind": "schema_comparison",
+  "generator": {
+    "name": "sqlite-health-studio",
+    "version": "0.1.0"
+  },
+  "privacy": {
+    "contains_row_values": false,
+    "contains_full_path": false
+  },
+  "comparison": {
+    "tool_version": "0.1.0",
+    "status": "different",
+    "summary": "18 differences: 9 added, 3 removed, 6 changed.",
+    "cancelled": false,
+    "left": {
+      "file_name": "demo.sqlite",
+      "size_bytes": 2351104,
+      "status": "ok",
+      "message": "Read 6 tables, 8 indexes, 1 view and 1 trigger read-only in one read transaction.",
+      "sqlite_version": "3.54.1",
+      "written_by_sqlite_version": "3.54.0",
+      "journal_mode": "delete",
+      "table_count": 6,
+      "index_count": 8,
+      "view_count": 1,
+      "trigger_count": 1,
+      "notices": []
+    },
+    "right": {
+      "file_name": "demo-next.sqlite",
+      "size_bytes": 69632,
+      "status": "ok",
+      "message": "Read 6 tables, 10 indexes, 2 views and 1 trigger read-only in one read transaction.",
+      "sqlite_version": "3.54.1",
+      "written_by_sqlite_version": "3.54.1",
+      "journal_mode": "delete",
+      "table_count": 6,
+      "index_count": 10,
+      "view_count": 2,
+      "trigger_count": 1,
+      "notices": []
+    },
+    "counts": {
+      "added": 9,
+      "removed": 3,
+      "changed": 6
+    },
+    "differences": [
+      {
+        "change": "changed",
+        "object_type": "table",
+        "table": null,
+        "name": "audit_events",
+        "property": "primary_key",
+        "left": "(none)",
+        "right": "(id)",
+        "description": "Table audit_events: primary key changed from (none) to (id)."
+      },
+      {
+        "change": "removed",
+        "object_type": "table",
+        "table": null,
+        "name": "import_staging",
+        "property": null,
+        "left": "CREATE TABLE import_staging (id INTEGER PRIMARY KEY, payload BLOB)",
+        "right": null,
+        "description": "Table import_staging was removed (2 columns)."
+      },
+      {
+        "change": "added",
+        "object_type": "table",
+        "table": null,
+        "name": "reservations",
+        "property": null,
+        "left": null,
+        "right": "CREATE TABLE reservations (id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL REFERENCES members(id), isbn TEXT NOT NULL REFERENCES books(isbn), reserved_on TEXT NOT NULL, UNIQUE (member_id, isbn))",
+        "description": "Table reservations was added (4 columns, 2 foreign keys, 1 UNIQUE constraint)."
+      },
+      {
+        "change": "added",
+        "object_type": "column",
+        "table": "audit_events",
+        "name": "id",
+        "property": null,
+        "left": null,
+        "right": "INTEGER",
+        "description": "Column audit_events.id was added."
+      },
+      {
+        "change": "changed",
+        "object_type": "column",
+        "table": "books",
+        "name": "published",
+        "property": "declared_type",
+        "left": "INTEGER",
+        "right": "TEXT",
+        "description": "Column books.published: declared type changed from INTEGER to TEXT."
+      },
+      {
+        "change": "added",
+        "object_type": "column",
+        "table": "branches",
+        "name": "phone",
+        "property": null,
+        "left": null,
+        "right": "TEXT",
+        "description": "Column branches.phone was added."
+      },
+      {
+        "change": "added",
+        "object_type": "column",
+        "table": "loans",
+        "name": "due_on",
+        "property": null,
+        "left": null,
+        "right": "TEXT NOT NULL DEFAULT date(\u0027now\u0027, \u0027\u002B21 days\u0027)",
+        "description": "Column loans.due_on was added."
+      },
+      {
+        "change": "changed",
+        "object_type": "column",
+        "table": "members",
+        "name": "email",
+        "property": "not_null",
+        "left": "no",
+        "right": "yes",
+        "description": "Column members.email: NOT NULL changed from no to yes."
+      },
+      {
+        "change": "added",
+        "object_type": "column",
+        "table": "members",
+        "name": "status",
+        "property": null,
+        "left": null,
+        "right": "TEXT NOT NULL DEFAULT \u0027active\u0027",
+        "description": "Column members.status was added."
+      },
+      {
+        "change": "added",
+        "object_type": "index",
+        "table": "audit_events",
+        "name": "audit_events_at",
+        "property": null,
+        "left": null,
+        "right": "CREATE INDEX audit_events_at ON audit_events(at)",
+        "description": "Index audit_events_at on audit_events was added."
+      },
+      {
+        "change": "removed",
+        "object_type": "index",
+        "table": "books",
+        "name": "books_title",
+        "property": null,
+        "left": "CREATE INDEX books_title ON books(title)",
+        "right": null,
+        "description": "Index books_title on books was removed."
+      },
+      {
+        "change": "removed",
+        "object_type": "index",
+        "table": "loans",
+        "name": "loans_by_member",
+        "property": null,
+        "left": "CREATE INDEX loans_by_member ON loans(member_id)",
+        "right": null,
+        "description": "Index loans_by_member on loans was removed."
+      },
+      {
+        "change": "added",
+        "object_type": "index",
+        "table": "loans",
+        "name": "loans_isbn",
+        "property": null,
+        "left": null,
+        "right": "CREATE INDEX loans_isbn ON loans(isbn)",
+        "description": "Index loans_isbn on loans was added."
+      },
+      {
+        "change": "added",
+        "object_type": "index",
+        "table": "loans",
+        "name": "loans_open",
+        "property": null,
+        "left": null,
+        "right": "CREATE INDEX loans_open ON loans(member_id) WHERE returned_on IS NULL",
+        "description": "Index loans_open on loans was added."
+      },
+      {
+        "change": "changed",
+        "object_type": "foreign_key",
+        "table": "loans",
+        "name": "(member_id) REFERENCES members(id)",
+        "property": "on_delete",
+        "left": "NO ACTION",
+        "right": "CASCADE",
+        "description": "Foreign key on loans (member_id) REFERENCES members(id): ON DELETE action changed from NO ACTION to CASCADE."
+      },
+      {
+        "change": "changed",
+        "object_type": "foreign_key",
+        "table": "members",
+        "name": "(home_branch_id) REFERENCES branches(id)",
+        "property": "on_delete",
+        "left": "NO ACTION",
+        "right": "SET NULL",
+        "description": "Foreign key on members (home_branch_id) REFERENCES branches(id): ON DELETE action changed from NO ACTION to SET NULL."
+      },
+      {
+        "change": "changed",
+        "object_type": "view",
+        "table": null,
+        "name": "open_loans",
+        "property": "definition",
+        "left": "CREATE VIEW open_loans AS SELECT * FROM loans WHERE returned_on IS NULL",
+        "right": "CREATE VIEW open_loans AS SELECT id, member_id, isbn, loaned_on, due_on FROM loans WHERE returned_on IS NULL",
+        "description": "View open_loans: definition changed."
+      },
+      {
+        "change": "added",
+        "object_type": "view",
+        "table": null,
+        "name": "overdue_loans",
+        "property": null,
+        "left": null,
+        "right": "CREATE VIEW overdue_loans AS SELECT id, member_id, isbn, due_on FROM loans WHERE returned_on IS NULL AND due_on \u003C date(\u0027now\u0027)",
+        "description": "View overdue_loans was added."
+      }
+    ],
+    "notices": [
+      {
+        "code": "SCHEMA-ONLY",
+        "severity": "info",
+        "title": "Schema only",
+        "text": "Only the schemas are compared: table contents, row counts, planner statistics and SQLite\u0027s internal sqlite_ objects are not. Views and triggers are compared by their CREATE statements as stored in sqlite_schema (whitespace and comments ignored); they are never run. Renamed objects appear as removed and added. No migration is generated."
+      }
+    ],
+    "limits": {
+      "time_limit_seconds": 60,
+      "max_schema_objects": 100000,
+      "busy_timeout_seconds": 2,
+      "immutable": false
+    }
+  }
+}

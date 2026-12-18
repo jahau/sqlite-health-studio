@@ -34,7 +34,8 @@ public static class JsonReportWriter
         return reader.ReadToEnd();
     }
 
-    private static JsonSerializerOptions CreateOptions(ReportOptions options)
+    /// <summary>Serializer settings shared with <see cref="SchemaComparisonJsonWriter"/>.</summary>
+    internal static JsonSerializerOptions CreateOptions(ReportOptions options)
     {
         var resolver = new DefaultJsonTypeInfoResolver();
         resolver.Modifiers.Add(info =>
@@ -50,7 +51,7 @@ public static class JsonReportWriter
                 var omit =
                     property.Set is null // computed convenience properties such as is_wal_mode
                     || (!options.IncludeTimings && property.Name == "elapsed_ms")
-                    || (!options.IncludeTimestamp && property.Name == "inspected_at")
+                    || (!options.IncludeTimestamp && property.Name is "inspected_at" or "compared_at")
                     || (!options.IncludeFullPath && property.Name == "full_path");
                 if (omit)
                 {
