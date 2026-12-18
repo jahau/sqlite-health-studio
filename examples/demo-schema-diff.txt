@@ -1,0 +1,51 @@
+sqlite-health-studio 0.1.0 (SQLite 3.54.1)
+Schema comparison (read-only; schemas only, no row values)
+Left:   demo.sqlite (2.2 MiB): 6 tables, 8 indexes, 1 view, 1 trigger; journal mode delete
+Right:  demo-next.sqlite (68 KiB): 6 tables, 10 indexes, 2 views, 1 trigger; journal mode delete
+Status: Differences found
+18 differences: 9 added, 3 removed, 6 changed.
+
+Tables
+  ~ Table audit_events: primary key changed from (none) to (id).
+  - Table import_staging was removed (2 columns).
+      CREATE TABLE import_staging (id INTEGER PRIMARY KEY, payload BLOB)
+  + Table reservations was added (4 columns, 2 foreign keys, 1 UNIQUE constraint).
+      CREATE TABLE reservations (id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL REFERENCES members(id), isbn TEXT NOT NULL REFERENCES books(isbn), reserved_on TEXT NOT NULL, UNIQUE (member_id, isbn))
+
+Columns
+  + Column audit_events.id was added.
+      INTEGER
+  ~ Column books.published: declared type changed from INTEGER to TEXT.
+  + Column branches.phone was added.
+      TEXT
+  + Column loans.due_on was added.
+      TEXT NOT NULL DEFAULT date('now', '+21 days')
+  ~ Column members.email: NOT NULL changed from no to yes.
+  + Column members.status was added.
+      TEXT NOT NULL DEFAULT 'active'
+
+Indexes and UNIQUE constraints
+  + Index audit_events_at on audit_events was added.
+      CREATE INDEX audit_events_at ON audit_events(at)
+  - Index books_title on books was removed.
+      CREATE INDEX books_title ON books(title)
+  - Index loans_by_member on loans was removed.
+      CREATE INDEX loans_by_member ON loans(member_id)
+  + Index loans_isbn on loans was added.
+      CREATE INDEX loans_isbn ON loans(isbn)
+  + Index loans_open on loans was added.
+      CREATE INDEX loans_open ON loans(member_id) WHERE returned_on IS NULL
+
+Foreign keys
+  ~ Foreign key on loans (member_id) REFERENCES members(id): ON DELETE action changed from NO ACTION to CASCADE.
+  ~ Foreign key on members (home_branch_id) REFERENCES branches(id): ON DELETE action changed from NO ACTION to SET NULL.
+
+Views
+  ~ View open_loans: definition changed.
+      - CREATE VIEW open_loans AS SELECT * FROM loans WHERE returned_on IS NULL
+      + CREATE VIEW open_loans AS SELECT id, member_id, isbn, loaned_on, due_on FROM loans WHERE returned_on IS NULL
+  + View overdue_loans was added.
+      CREATE VIEW overdue_loans AS SELECT id, member_id, isbn, due_on FROM loans WHERE returned_on IS NULL AND due_on < date('now')
+
+Notes
+  [note] Schema only

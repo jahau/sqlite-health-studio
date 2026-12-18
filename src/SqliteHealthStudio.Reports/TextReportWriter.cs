@@ -69,7 +69,7 @@ public static class TextReportWriter
         return sb.ToString();
     }
 
-    private static string Clean(string text)
+    internal static string Clean(string text)
     {
         var sb = new StringBuilder(text.Length);
         foreach (var c in text)

@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\SqliteHealthStudio.Core\SqliteHealthStudio.Core.csproj" />
     <EmbeddedResource Include="..\..\schemas\report-v1.schema.json" LogicalName="report-v1.schema.json" />
+    <EmbeddedResource Include="..\..\schemas\schema-comparison-v1.schema.json" LogicalName="schema-comparison-v1.schema.json" />
   </ItemGroup>
 
 </Project>
