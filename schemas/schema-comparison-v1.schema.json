@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jahau/sqlite-health-studio/schemas/schema-comparison-v1.schema.json",
+  "title": "sqlite-health-studio schema comparison",
+  "description": "Differences between the schemas of two SQLite databases, read read-only. Contains schema names, declared types, default values and normalized SQL text; never row values.",
+  "type": "object",
+  "required": ["schema_version", "kind", "generator", "privacy", "comparison"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+    "kind": { "const": "schema_comparison" },
+    "generator": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "sqlite-health-studio" },
+        "version": { "type": "string" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "required": ["contains_row_values", "contains_full_path"],
+      "properties": {
+        "contains_row_values": { "const": false },
+        "contains_full_path": { "type": "boolean" }
+      }
+    },
+    "comparison": { "$ref": "#/$defs/comparison" }
+  },
+  "$defs": {
+    "check_status": {
+      "enum": ["ok", "info", "warning", "problem", "skipped", "not_supported", "timed_out", "cancelled", "failed"]
+    },
+    "elapsed_ms": {
+      "description": "Omitted when the comparison was written without timings.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "notice": {
+      "type": "object",
+      "required": ["code", "severity", "title", "text"],
+      "properties": {
+        "code": { "type": "string" },
+        "severity": { "enum": ["info", "warning"] },
+        "title": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    },
+    "database": {
+      "type": "object",
+      "required": [
+        "file_name", "size_bytes", "status", "message", "table_count", "index_count", "view_count", "trigger_count", "notices"
+      ],
+      "properties": {
+        "file_name": { "type": "string" },
+        "full_path": { "type": ["string", "null"], "description": "Only present when the comparison was written with full paths." },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "status": {
+          "$ref": "#/$defs/check_status",
+          "description": "ok when the schema was read completely."
+        },
+        "message": { "type": "string" },
+        "sqlite_version": { "type": ["string", "null"], "description": "Version of the SQLite library that read the file." },
+        "written_by_sqlite_version": { "type": ["string", "null"], "description": "From the file header: the SQLite version that last wrote the file." },
+        "journal_mode": { "type": ["string", "null"] },
+        "table_count": { "type": "integer", "minimum": 0 },
+        "index_count": { "type": "integer", "minimum": 0, "description": "CREATE INDEX indexes and UNIQUE constraints; primary key indexes are not counted." },
+        "view_count": { "type": "integer", "minimum": 0 },
+        "trigger_count": { "type": "integer", "minimum": 0 },
+        "notices": { "type": "array", "items": { "$ref": "#/$defs/notice" } },
+        "elapsed_ms": { "$ref": "#/$defs/elapsed_ms" }
+      }
+    },
+    "difference": {
+      "type": "object",
+      "required": ["change", "object_type", "table", "name", "property", "left", "right", "description"],
+      "properties": {
+        "change": { "enum": ["added", "removed", "changed"] },
+        "object_type": { "enum": ["table", "column", "index", "foreign_key", "view", "trigger"] },
+        "table": {
+          "type": ["string", "null"],
+          "description": "The table a column, index, foreign key or trigger belongs to; null for tables and views."
+        },
+        "name": {
+          "type": "string",
+          "description": "Object name; 'UNIQUE (a, b)' for a UNIQUE constraint; '(a) REFERENCES parent(b)' for a foreign key."
+        },
+        "property": {
+          "description": "For changed elements: the property that differs. null for added and removed elements.",
+          "enum": [
+            null, "name", "kind", "table", "without_rowid", "strict", "primary_key", "column_order", "declared_type", "not_null",
+            "default_value", "generated", "unique", "columns", "partial", "on_update", "on_delete", "match", "definition"
+          ]
+        },
+        "left": {
+          "type": ["string", "null"],
+          "description": "Removed: the definition. Changed: the old value. Added: null."
+        },
+        "right": {
+          "type": ["string", "null"],
+          "description": "Added: the definition. Changed: the new value. Removed: null."
+        },
+        "description": { "type": "string" }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "required": [
+        "tool_version", "status", "summary", "cancelled", "left", "right", "counts", "differences", "notices", "limits"
+      ],
+      "properties": {
+        "tool_version": { "type": "string" },
+        "compared_at": { "type": ["string", "null"], "format": "date-time", "description": "Omitted in deterministic output." },
+        "status": { "enum": ["identical", "different", "incomplete", "unreadable"] },
+        "summary": { "type": "string" },
+        "cancelled": { "type": "boolean" },
+        "elapsed_ms": { "$ref": "#/$defs/elapsed_ms" },
+        "left": { "$ref": "#/$defs/database" },
+        "right": { "$ref": "#/$defs/database" },
+        "counts": {
+          "type": "object",
+          "required": ["added", "removed", "changed"],
+          "properties": {
+            "added": { "type": "integer", "minimum": 0 },
+            "removed": { "type": "integer", "minimum": 0 },
+            "changed": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "differences": {
+          "description": "Sorted by object type, table, name, change and property. Empty unless status is identical or different.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/difference" }
+        },
+        "notices": { "type": "array", "items": { "$ref": "#/$defs/notice" } },
+        "limits": {
+          "type": "object",
+          "required": ["time_limit_seconds", "max_schema_objects", "busy_timeout_seconds", "immutable"],
+          "properties": {
+            "time_limit_seconds": { "type": "number" },
+            "max_schema_objects": { "type": "integer" },
+            "busy_timeout_seconds": { "type": "number" },
+            "immutable": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}

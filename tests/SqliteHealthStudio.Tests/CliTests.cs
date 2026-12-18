@@ -62,6 +62,73 @@ public class CliTests
     }
 
     [Fact]
+    public void PrintsTheComparisonSchema()
+    {
+        var (exit, output, _) = Run("schema", "comparison");
+        Assert.Equal(0, exit);
+        using var doc = JsonDocument.Parse(output);
+        Assert.Equal("sqlite-health-studio schema comparison", doc.RootElement.GetProperty("title").GetString());
+        Assert.Equal(Run("schema").Out, Run("schema", "report").Out);
+        Assert.Equal(Cli.Cli.ExitUsage, Run("schema", "bogus").Exit);
+    }
+
+    [Fact]
+    public void CompareSchemaExitCodes()
+    {
+        using var dir = new TempDir();
+        var a = Fixtures.Healthy(dir.File("a.sqlite"));
+        var b = Fixtures.WithFindings(dir.File("b.sqlite"));
+        Assert.Equal(Cli.Cli.ExitOk, Run("compare-schema", a, a).Exit);
+        Assert.Equal(Cli.Cli.ExitProblems, Run("compare-schema", a, b).Exit);
+        Assert.Equal(Cli.Cli.ExitUnreadable, Run("compare-schema", a, dir.File("missing.sqlite")).Exit);
+        Assert.Equal(Cli.Cli.ExitUsage, Run("compare-schema", a).Exit);
+        Assert.Equal(Cli.Cli.ExitUsage, Run("compare-schema", a, b, b).Exit);
+        Assert.Equal(Cli.Cli.ExitUsage, Run("compare-schema", a, b, "--format", "html").Exit);
+        Assert.Equal(Cli.Cli.ExitUsage, Run("compare-schema", a, b, "--time-limit", "0").Exit);
+        Assert.Equal(Cli.Cli.ExitUsage, Run("compare-schema", a, b, "--bogus").Exit);
+    }
+
+    [Fact]
+    public void CompareSchemaWritesTextAndJson()
+    {
+        using var dir = new TempDir();
+        var a = Fixtures.Healthy(dir.File("a.sqlite"));
+        var b = Fixtures.WithFindings(dir.File("b.sqlite"));
+        var before = (FileFingerprint.Of(a), FileFingerprint.Of(b));
+
+        var (exit, text, _) = Run("compare-schema", a, b, "--deterministic");
+        Assert.Equal(Cli.Cli.ExitProblems, exit);
+        Assert.Contains("Left:   a.sqlite", text, StringComparison.Ordinal);
+        Assert.Contains("- Table customers was removed", text, StringComparison.Ordinal);
+
+        var (jsonExit, json, _) = Run("compare-schema", a, b, "--format", "json", "--deterministic");
+        Assert.Equal(Cli.Cli.ExitProblems, jsonExit);
+        using (var doc = JsonDocument.Parse(json))
+        {
+            Assert.Equal("schema_comparison", doc.RootElement.GetProperty("kind").GetString());
+        }
+
+        var (fileExit, summary, _) = Run("compare-schema", a, b, "--format", "json", "--deterministic", "--output", dir.File("diff.json"));
+        Assert.Equal(Cli.Cli.ExitProblems, fileExit);
+        Assert.StartsWith("Differences found.", summary, StringComparison.Ordinal);
+        Assert.Equal(json, File.ReadAllText(dir.File("diff.json")));
+        Assert.Equal(before, (FileFingerprint.Of(a), FileFingerprint.Of(b)));
+    }
+
+    [Fact]
+    public void CompareSchemaRefusesToWriteOverEitherDatabase()
+    {
+        using var dir = new TempDir();
+        var a = Fixtures.Healthy(dir.File("a.sqlite"));
+        var b = Fixtures.Healthy(dir.File("b.sqlite"));
+        var before = (FileFingerprint.Of(a), FileFingerprint.Of(b));
+        Assert.Equal(Cli.Cli.ExitUsage, Run("compare-schema", a, b, "--output", b).Exit);
+        Assert.Equal(Cli.Cli.ExitUsage, Run("compare-schema", a, b, "--output", a + "-journal").Exit);
+        Assert.Equal(before, (FileFingerprint.Of(a), FileFingerprint.Of(b)));
+        Assert.False(File.Exists(a + "-journal"));
+    }
+
+    [Fact]
     public void CommittedDemoDatabaseInspects()
     {
         var demo = Path.Combine(Repo.Root, "examples", "demo.sqlite");
