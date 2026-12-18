@@ -24,4 +24,17 @@ public static class ReportFiles
 
         File.WriteAllText(outputPath, content, new UTF8Encoding(false));
     }
+
+    /// <summary>Writes UTF-8 without BOM, refusing to overwrite any of <paramref name="databasePaths"/> or their side files.</summary>
+    /// <exception cref="InvalidOperationException">The output path is one of the databases or one of their side files.</exception>
+    public static void Write(string outputPath, string content, IReadOnlyList<string> databasePaths)
+    {
+        ArgumentNullException.ThrowIfNull(databasePaths);
+        if (databasePaths.Any(database => IsDatabaseOrSideFile(outputPath, database)))
+        {
+            throw new InvalidOperationException("Refusing to write over a compared database or its side files.");
+        }
+
+        File.WriteAllText(outputPath, content, new UTF8Encoding(false));
+    }
 }

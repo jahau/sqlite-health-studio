@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SqliteHealthStudio.Core;
+using SqliteHealthStudio.Core.Comparison;
 using SqliteHealthStudio.Reports;
 
 namespace SqliteHealthStudio.App.ViewModels;
@@ -11,6 +12,12 @@ public interface IFileDialogService
     Task<string?> PickDatabaseAsync();
 
     Task<string?> PickSaveFileAsync(string suggestedName, string extension, string typeName);
+}
+
+/// <summary>Opens other windows through the view.</summary>
+public interface IWindowService
+{
+    void ShowSchemaComparison(SchemaComparisonViewModel comparison);
 }
 
 public sealed class MainWindowViewModel : ObservableObject
@@ -40,9 +47,17 @@ public sealed class MainWindowViewModel : ObservableObject
         CancelCommand = new RelayCommand(Cancel, () => IsBusy);
         ExportHtmlCommand = new AsyncRelayCommand(() => ExportAsync("html"), () => !IsBusy && Report is not null);
         ExportJsonCommand = new AsyncRelayCommand(() => ExportAsync("json"), () => !IsBusy && Report is not null);
+        CompareSchemasCommand = new RelayCommand(() => Windows?.ShowSchemaComparison(CreateSchemaComparison()));
     }
 
     public IFileDialogService? Dialogs { get; set; }
+
+    public IWindowService? Windows { get; set; }
+
+    /// <summary>Opens the schema comparison window, with the current database (if any) as the left side.</summary>
+    public RelayCommand CompareSchemasCommand { get; }
+
+    public SchemaComparisonViewModel CreateSchemaComparison() => new(new SchemaComparer(), DatabasePath);
 
     public AsyncRelayCommand OpenCommand { get; }
     public AsyncRelayCommand InspectAgainCommand { get; }

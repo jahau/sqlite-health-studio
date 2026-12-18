@@ -42,9 +42,9 @@ jobs:
         run: dotnet build -c Release --no-restore -warnaserror
       - name: Test (core, reports, CLI and headless UI)
         run: dotnet test -c Release --no-build
-      - name: Demo database is unchanged by the tests
+      - name: Demo databases are unchanged by the tests
         shell: bash
-        run: git diff --exit-code -- examples/demo.sqlite
+        run: git diff --exit-code -- examples/demo.sqlite examples/demo-next.sqlite
 
   checks:
     name: format, examples, read-only smoke test
@@ -78,6 +78,20 @@ jobs:
           test "$status" -eq 1 # the demo has foreign key violations
           test "$before" = "$(sha256sum "$dir/demo.sqlite")"
           if grep -q "Member 0001\|example.invalid" "$RUNNER_TEMP/r.json"; then echo "row values leaked"; exit 1; fi
+      - name: Comparing the schemas of read-only copies changes nothing
+        run: |
+          dir="$RUNNER_TEMP/ro-compare"
+          mkdir -p "$dir"
+          cp examples/demo.sqlite examples/demo-next.sqlite "$dir/"
+          chmod 0444 "$dir/demo.sqlite" "$dir/demo-next.sqlite"
+          before=$(sha256sum "$dir/demo.sqlite" "$dir/demo-next.sqlite")
+          status=0
+          dotnet src/SqliteHealthStudio.Cli/bin/Release/net10.0/sqlite-health.dll compare-schema \
+            "$dir/demo.sqlite" "$dir/demo-next.sqlite" --format json --output "$RUNNER_TEMP/c.json" || status=$?
+          test "$status" -eq 1 # demo-next.sqlite changes the schema on purpose
+          test "$before" = "$(sha256sum "$dir/demo.sqlite" "$dir/demo-next.sqlite")"
+          test "$(ls "$dir" | wc -l)" -eq 2
+          if grep -q "Member 0001\|example.invalid" "$RUNNER_TEMP/c.json"; then echo "row values leaked"; exit 1; fi
 
   build:
     name: release build (${{ matrix.asset }})
