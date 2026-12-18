@@ -14,7 +14,9 @@
       <WrapPanel Orientation="Horizontal">
         <Button x:Name="OpenButton" Content="Open database…" Command="{Binding OpenCommand}" Classes="accent" Margin="0,0,8,0" />
         <Button Content="Inspect again" Command="{Binding InspectAgainCommand}" Margin="0,0,8,0" />
-        <Button Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,16,0" />
+        <Button Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0" />
+        <Button x:Name="CompareSchemasButton" Content="Compare schemas…" Command="{Binding CompareSchemasCommand}" Margin="0,0,16,0"
+                ToolTip.Tip="Compare the schemas of two databases, read-only." />
         <ComboBox ItemsSource="{Binding IntegrityModes}" SelectedIndex="{Binding IntegrityModeIndex}" Width="200" Margin="0,0,8,0"
                   ToolTip.Tip="integrity_check is thorough; quick_check skips index-versus-table and constraint checks and is faster." />
         <TextBlock Text="Max errors" VerticalAlignment="Center" Margin="0,0,4,0" />
