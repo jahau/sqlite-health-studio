@@ -208,7 +208,7 @@
           "Avalonia": "[12.2.2, )",
           "Avalonia.Desktop": "[12.2.2, )",
           "Avalonia.Fonts.Inter": "[12.2.2, )",
-          "Avalonia.Themes.Fluent": "[12.2.1, )",
+          "Avalonia.Themes.Fluent": "[12.2.2, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "SqliteHealthStudio.Core": "[0.1.0, )",
           "SqliteHealthStudio.Reports": "[0.1.0, )"
@@ -218,7 +218,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Data.Sqlite": "[11.0.1, )",
-          "SQLite": "[3.54.1, )"
+          "SQLite": "[3.55.0, )"
         }
       },
       "sqlitehealthstudio.reports": {
@@ -263,11 +263,11 @@
       },
       "Avalonia.Themes.Fluent": {
         "type": "CentralTransitive",
-        "requested": "[12.2.1, )",
-        "resolved": "12.2.1",
-        "contentHash": "Da+juhSGx7lg/X/JPaT/FNr+w2oGdgl+Ezc3nGn/pKBBCvl8cWFNApBbhXLVarMeKpqZQ826Bb9EF3cNc3GWMw==",
+        "requested": "[12.2.2, )",
+        "resolved": "12.2.2",
+        "contentHash": "bK+BEe9eORVknbfNDcjk3XFHtgkIqTOnyT4SX5IMkvN/ZVV4eby3MclqpboZam32KJLpGxLteFll2CWmg5JddA==",
         "dependencies": {
-          "Avalonia": "12.2.1"
+          "Avalonia": "12.2.2"
         }
       },
       "CommunityToolkit.Mvvm": {
@@ -289,9 +289,9 @@
       },
       "SQLite": {
         "type": "CentralTransitive",
-        "requested": "[3.54.1, )",
-        "resolved": "3.54.1",
-        "contentHash": "PVpXeQFwnsQ1vXFEiZR3JYYdzmsPLtxObig62uHVfeVOVX8hAemTpr3bRC1n+eVvrohV2BQ/fuQpXaj59uVnHw=="
+        "requested": "[3.55.0, )",
+        "resolved": "3.55.0",
+        "contentHash": "oJtI001kiJdZmmOvWPXnNticFTMMn0rZd3vJBb++LutrGgIHZNb3aSWa2b8M+kJ3u8kloH5df8Uj7rcHh8NfMw=="
       }
     }
   }

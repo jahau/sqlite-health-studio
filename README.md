@@ -136,7 +136,7 @@ The same engine runs headless:
 
 ```console
 $ dotnet run --project src/SqliteHealthStudio.Cli -c Release -- examples/demo.sqlite --html report.html --json report.json
-sqlite-health-studio 0.1.0 (SQLite 3.54.1)
+sqlite-health-studio 0.1.0 (SQLite 3.55.0)
 File: demo.sqlite (2.2 MiB)
 Status: Problems found
 ...
@@ -156,7 +156,7 @@ Exit codes: `0` identical, `1` differences found, `2` usage error, `3` a schema 
 
 ```console
 $ sqlite-health compare-schema examples/demo.sqlite examples/demo-next.sqlite
-sqlite-health-studio 0.1.0 (SQLite 3.54.1)
+sqlite-health-studio 0.1.0 (SQLite 3.55.0)
 Schema comparison (read-only; schemas only, no row values)
 Left:   demo.sqlite (2.2 MiB): 6 tables, 8 indexes, 1 view, 1 trigger; journal mode delete
 Right:  demo-next.sqlite (68 KiB): 6 tables, 10 indexes, 2 views, 1 trigger; journal mode delete
@@ -223,7 +223,7 @@ Details, SQL and limits for each check: [docs/diagnostics.md](docs/diagnostics.m
 | Observations | rules `SHS-IDX-001` … `SHS-STO-001` on the collected metadata | – |
 
 **Size by table and index is not available with the bundled SQLite.** Microsoft.Data.Sqlite ships
-SQLite through `SQLitePCLRaw.bundle_e_sqlite3`, and that build (the `SQLite` 3.54.1 package used by
+SQLite through `SQLitePCLRaw.bundle_e_sqlite3`, and that build (the `SQLite` 3.55.0 package used by
 SQLitePCLRaw 3.0.5) is compiled
 without `SQLITE_ENABLE_DBSTAT_VTAB`. The app checks `PRAGMA compile_options` (and probes for
 `dbstat`) and then shows "Not supported by this SQLite build" instead of estimating. Page and
