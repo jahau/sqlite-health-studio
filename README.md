@@ -1,6 +1,8 @@
 # sqlite-health-studio
 
 [![CI](https://github.com/jahau/sqlite-health-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/jahau/sqlite-health-studio/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/jahau/sqlite-health-studio)](https://github.com/jahau/sqlite-health-studio/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A cross-platform desktop application (C# and Avalonia) that inspects a SQLite database **read-only**
 and explains its health: integrity and quick checks, tables and indexes, foreign key consistency,
