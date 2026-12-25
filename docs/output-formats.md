@@ -29,7 +29,7 @@ describes the format. Top level:
 ```json
 {
   "schema_version": "1.0",
-  "generator": { "name": "sqlite-health-studio", "version": "0.1.0" },
+  "generator": { "name": "sqlite-health-studio", "version": "0.2.0" },
   "privacy": { "contains_row_values": false, "contains_full_path": false },
   "inspection": { "status": "problems", "summary": "…", "integrity": { … }, "schema": { … }, … }
 }
@@ -68,7 +68,7 @@ enum strings, fixed property order, UTF-8 without BOM, LF, `--deterministic` lea
 {
   "schema_version": "1.0",
   "kind": "schema_comparison",
-  "generator": { "name": "sqlite-health-studio", "version": "0.1.0" },
+  "generator": { "name": "sqlite-health-studio", "version": "0.2.0" },
   "privacy": { "contains_row_values": false, "contains_full_path": false },
   "comparison": {
     "status": "different",
