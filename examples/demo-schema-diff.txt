@@ -1,4 +1,4 @@
-sqlite-health-studio 0.1.0 (SQLite 3.55.0)
+sqlite-health-studio 0.2.0 (SQLite 3.55.0)
 Schema comparison (read-only; schemas only, no row values)
 Left:   demo.sqlite (2.2 MiB): 6 tables, 8 indexes, 1 view, 1 trigger; journal mode delete
 Right:  demo-next.sqlite (68 KiB): 6 tables, 10 indexes, 2 views, 1 trigger; journal mode delete

@@ -3,14 +3,14 @@
   "kind": "schema_comparison",
   "generator": {
     "name": "sqlite-health-studio",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "privacy": {
     "contains_row_values": false,
     "contains_full_path": false
   },
   "comparison": {
-    "tool_version": "0.1.0",
+    "tool_version": "0.2.0",
     "status": "different",
     "summary": "18 differences: 9 added, 3 removed, 6 changed.",
     "cancelled": false,
