@@ -7,6 +7,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
 
 - Read-only schema comparison of two databases (`SqliteHealthStudio.Core.Comparison`): tables,
@@ -75,5 +77,6 @@ First release.
 
 - Microsoft.Data.Sqlite 11.0.1 (SQLitePCLRaw 3.0.5) with the native SQLite pinned to 3.54.1.
 
-[Unreleased]: https://github.com/jahau/sqlite-health-studio/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jahau/sqlite-health-studio/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/jahau/sqlite-health-studio/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jahau/sqlite-health-studio/releases/tag/v0.1.0

@@ -48,11 +48,11 @@ binaries (no .NET installation needed) and a `SHA256SUMS` file:
 
 | Platform | Archive |
 | --- | --- |
-| Windows x86-64 | `sqlite-health-studio-0.1.0-windows-x64.zip` |
-| Linux x86-64 (glibc) | `sqlite-health-studio-0.1.0-linux-x64.tar.gz` |
-| macOS Apple silicon (arm64) | `sqlite-health-studio-0.1.0-macos-arm64.tar.gz` |
+| Windows x86-64 | `sqlite-health-studio-0.2.0-windows-x64.zip` |
+| Linux x86-64 (glibc) | `sqlite-health-studio-0.2.0-linux-x64.tar.gz` |
+| macOS Apple silicon (arm64) | `sqlite-health-studio-0.2.0-macos-arm64.tar.gz` |
 
-Each archive contains a folder `sqlite-health-studio-0.1.0/` with the desktop app
+Each archive contains a folder `sqlite-health-studio-0.2.0/` with the desktop app
 (`SqliteHealthStudio`, `SqliteHealthStudio.exe` on Windows), the CLI (`sqlite-health`), the .NET
 runtime and libraries they share, `LICENSE`, this README and `THIRD-PARTY-NOTICES.txt` (the
 licences and copyright notices of the .NET runtime, Avalonia, SkiaSharp, HarfBuzzSharp, ANGLE,
@@ -67,7 +67,7 @@ shasum -a 256 --check --ignore-missing SHA256SUMS    # macOS
 ```
 
 On Windows (PowerShell), compare the output of
-`(Get-FileHash sqlite-health-studio-0.1.0-windows-x64.zip -Algorithm SHA256).Hash` with the line
+`(Get-FileHash sqlite-health-studio-0.2.0-windows-x64.zip -Algorithm SHA256).Hash` with the line
 for that file in `SHA256SUMS` (Get-FileHash prints upper case; the comparison is
 case-insensitive).
 
@@ -78,8 +78,8 @@ the attribute from the unpacked folder and start the app from Terminal (there is
 bundle):
 
 ```console
-xattr -dr com.apple.quarantine sqlite-health-studio-0.1.0
-./sqlite-health-studio-0.1.0/SqliteHealthStudio
+xattr -dr com.apple.quarantine sqlite-health-studio-0.2.0
+./sqlite-health-studio-0.2.0/SqliteHealthStudio
 ```
 
 On Linux, Avalonia needs X11 or XWayland and the usual font libraries (`libfontconfig1`,
@@ -90,13 +90,13 @@ On Linux, Avalonia needs X11 or XWayland and the usual font libraries (`libfontc
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download):
 
 ```console
-git clone --branch v0.1.0 https://github.com/jahau/sqlite-health-studio.git
+git clone --branch v0.2.0 https://github.com/jahau/sqlite-health-studio.git
 cd sqlite-health-studio
 dotnet run --project src/SqliteHealthStudio.App -c Release
 dotnet run --project src/SqliteHealthStudio.App -c Release -- examples/demo.sqlite   # open a file directly
 ```
 
-Leave out `--branch v0.1.0` to build the latest commit on `main`.
+Leave out `--branch v0.2.0` to build the latest commit on `main`.
 
 ## Using the app
 
@@ -138,7 +138,7 @@ The same engine runs headless:
 
 ```console
 $ dotnet run --project src/SqliteHealthStudio.Cli -c Release -- examples/demo.sqlite --html report.html --json report.json
-sqlite-health-studio 0.1.0 (SQLite 3.55.0)
+sqlite-health-studio 0.2.0 (SQLite 3.55.0)
 File: demo.sqlite (2.2 MiB)
 Status: Problems found
 ...
@@ -158,7 +158,7 @@ Exit codes: `0` identical, `1` differences found, `2` usage error, `3` a schema 
 
 ```console
 $ sqlite-health compare-schema examples/demo.sqlite examples/demo-next.sqlite
-sqlite-health-studio 0.1.0 (SQLite 3.55.0)
+sqlite-health-studio 0.2.0 (SQLite 3.55.0)
 Schema comparison (read-only; schemas only, no row values)
 Left:   demo.sqlite (2.2 MiB): 6 tables, 8 indexes, 1 view, 1 trigger; journal mode delete
 Right:  demo-next.sqlite (68 KiB): 6 tables, 10 indexes, 2 views, 1 trigger; journal mode delete
